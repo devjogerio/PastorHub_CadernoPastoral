@@ -40,7 +40,7 @@ export const INVESTIDOR = {
   "modulos": [
     {
       "nome": "Caderno do Pastor",
-      "icone": "📖",
+      "icone": "book",
       "novo": false,
       "desc": "Sermões com IA (5 tipos, 6 tons), biblioteca com estatísticas, busca, filtros, tags automáticas, editor em 3 abas, histórico de pregação, exportação PDF/TXT.",
       "itens": [
@@ -52,7 +52,7 @@ export const INVESTIDOR = {
     },
     {
       "nome": "Aconselhamento Digital com IA",
-      "icone": "🩺",
+      "icone": "stethoscope",
       "novo": true,
       "desc": "Tele-aconselhamento via Google Meet com transcrição em tempo real, análise de sentimentos, mapeamento de picos emocionais e relatório confidencial automático.",
       "itens": [
@@ -64,7 +64,7 @@ export const INVESTIDOR = {
     },
     {
       "nome": "Agenda e Atendimentos",
-      "icone": "📅",
+      "icone": "calendar",
       "novo": false,
       "desc": "Agenda de compromissos, cadastro de atendimentos (aconselhamento, visitação, oração, discipulado), filtros entre agendados e concluídos e alertas da igreja.",
       "itens": [
@@ -76,7 +76,7 @@ export const INVESTIDOR = {
     },
     {
       "nome": "Lembretes via WhatsApp",
-      "icone": "💬",
+      "icone": "chat",
       "novo": true,
       "desc": "Envio automático de lembretes e confirmações de presença via API do WhatsApp para membros agendados, com atualização de status em tempo real.",
       "itens": [
@@ -88,7 +88,7 @@ export const INVESTIDOR = {
     },
     {
       "nome": "Base de Conhecimento Inteligente",
-      "icone": "🧠",
+      "icone": "brain",
       "novo": true,
       "desc": "Upload de documentos e imagens para treinar os assistentes: extração de texto, reconhecimento de texto em português, índice de busca e respostas com fontes citadas.",
       "itens": [
@@ -100,7 +100,7 @@ export const INVESTIDOR = {
     },
     {
       "nome": "Assistente de estudo (IA)",
-      "icone": "🤖",
+      "icone": "bot",
       "novo": true,
       "desc": "Chat com a base de conhecimento no app e no painel, com LLMs gratuitos (Llama, Gemini) e pagos (GPT, Claude). Sem chave, responde em modo extrativo.",
       "itens": [
@@ -112,7 +112,7 @@ export const INVESTIDOR = {
     },
     {
       "nome": "Versículos diários",
-      "icone": "📖",
+      "icone": "book",
       "novo": true,
       "desc": "Envio automático de um versículo por dia, no horário configurado, com card no app (mobile, tablet e desktop), notificação e canal WhatsApp. O administrador escolhe hora, canais e o banco de versículos.",
       "itens": [
@@ -124,7 +124,7 @@ export const INVESTIDOR = {
     },
     {
       "nome": "Planos & Assinaturas",
-      "icone": "💳",
+      "icone": "credit",
       "novo": true,
       "desc": "Gestão do modelo de negócio no painel: planos Offline, Premium (Pro) e Igreja com preços, limites e recursos editáveis, assinaturas por usuário, faturamento, faturas e controle de assentos por igreja.",
       "itens": [
@@ -140,7 +140,7 @@ export const INVESTIDOR = {
     },
     {
       "nome": "Recursos Pastorais",
-      "icone": "📚",
+      "icone": "library",
       "novo": false,
       "desc": "Biblioteca com palestras geradas por IA e vídeos de MASTER para aconselhamento, família, juventude e espiritualidade.",
       "itens": [
@@ -151,7 +151,7 @@ export const INVESTIDOR = {
     },
     {
       "nome": "Segurança e Funcionamento Offline",
-      "icone": "🔒",
+      "icone": "lock",
       "novo": false,
       "desc": "Fila de sincronização inteligente, segurança de dados no banco, chaves de IA apenas no servidor e conformidade com a lei de proteção de dados com portabilidade de dados.",
       "itens": [
@@ -682,7 +682,7 @@ export const INVESTIDOR = {
       "nome": "Proposta de Investimento",
       "desc": "Documento completo de 18 páginas: problema, solução, tecnologia, mercado, modelo de negócio, estratégia de captação, finanças, equipe, riscos e Perguntas Frequentes.",
       "tipo": "PDF · HTML para impressão",
-      "icone": "file-text",
+      "icone": "file",
       "link": "docs/proposta-investimento.html",
       "tamanho": "18 páginas"
     },
@@ -700,7 +700,7 @@ export const INVESTIDOR = {
       "nome": "Biblioteca Digital",
       "desc": "Nova funcionalidade: plano de ação, roadmap e catálogo interativo de livros teológicos clássicos em domínio público, com busca e filtros por categoria. Painel admin: importa/exporta o acervo e trata compras/aluguel dos livros.",
       "tipo": "Catálogo interativo",
-      "icone": "📚",
+      "icone": "library",
       "link": "docs/biblioteca.html",
       "tamanho": "12 obras"
     },
@@ -709,7 +709,7 @@ export const INVESTIDOR = {
       "nome": "Biblioteca · Comprar e Alugar",
       "desc": "Nova página: opções de compra e aluguel dos livros do acervo — detalhes, visualização do conteúdo e formas de pagamento por obra.",
       "tipo": "Catálogo de compra/aluguel",
-      "icone": "🛒",
+      "icone": "cart",
       "link": "docs/bibliotica-comprar-alugar.html",
       "tamanho": "12 obras"
     }

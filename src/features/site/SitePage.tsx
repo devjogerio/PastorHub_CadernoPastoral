@@ -3,13 +3,36 @@ import {
   ArrowRight,
   BookText,
   ChartLine,
+  CreditCard,
+  Database,
   DollarSign,
+  Dot,
   Fingerprint,
   Gauge,
   GitBranch,
-  ShieldCheck,
+  Heart,
+  Home,
+  LayoutGrid,
+  Library,
+  Lock,
+  Menu,
+  MessageCircle,
+  Bot,
+  Brain,
+  Bell,
+  BookOpen,
+  Calendar,
+  CalendarClock,
+  Lightbulb,
+  FileText,
+  Monitor,
+  Shield,
   Smartphone,
+  Sparkles,
+  Stethoscope,
   Users,
+  Video,
+  type LucideIcon,
 } from 'lucide-react';
 import { Line, LineChart, ResponsiveContainer } from 'recharts';
 import { Badge } from '../../components/ui/badge';
@@ -62,10 +85,31 @@ const PROBLEMA = {
     'O pastor não busca "software", busca tempo de volta. O PastorHub transforma essa rotina de horas em minutos — mantendo o pastor no controle teológico da mensagem.',
 };
 
+const MODULE_ICONS: Record<string, LucideIcon> = {
+  book: BookOpen,
+  stethoscope: Stethoscope,
+  calendar: Calendar,
+  chat: MessageCircle,
+  brain: Brain,
+  bot: Bot,
+  credit: CreditCard,
+  library: Library,
+  lock: Lock,
+  monitor: Monitor,
+  file: FileText,
+};
+
+function ModuloIcon({ icone, className }: { icone?: string; className?: string }) {
+  const Icon = MODULE_ICONS[icone ?? ''] ?? BookOpen;
+  return <Icon className={className} aria-hidden="true" />;
+}
+
 const MODULOS = INVESTIDOR.modulos.map((modulo) => ({
   título: modulo.nome,
   descrição: modulo.desc,
-  cor: modulo.icone === '🩺' ? '#3261AB' : '#002645',
+  icone: modulo.icone,
+  novo: modulo.novo,
+  cor: modulo.icone === 'stethoscope' ? '#3261AB' : '#002645',
   itens: modulo.itens,
 }));
 
@@ -256,7 +300,7 @@ export function SitePage() {
               <div className="phone">
                 <div className="phone-notch" />
                 <div className="phone-screen">
-                  <div className="mock-topbar"><span>☰</span><strong>PastorHub</strong><span className="mock-online">●</span></div>
+                  <div className="mock-topbar"><Menu aria-hidden="true" className="h-3.5 w-3.5" /><strong>PastorHub</strong><span className="mock-online"><Dot aria-hidden="true" className="h-2.5 w-2.5 fill-[#95C121] text-[#95C121]" /></span></div>
                   <div className="mock-header">
                     <p>Bem-vindo,</p><h3>Pastor Silva</h3>
                     <div className="mock-glass">Hoje - Segunda, 16 de Novembro<br /><strong>3 atendimentos agendados</strong></div>
@@ -268,14 +312,21 @@ export function SitePage() {
                     <div><b>2</b><span>Alertas</span></div>
                   </div>
                   <div className="mock-row"><span className="mock-avatar">MS</span><div><b>Maria Silva</b><i>Aconselhamento</i></div><em>14:00</em></div>
-                  <div className="mock-row mock-row-live"><span className="mock-avatar">AI</span><div><b>Conselho · Meet AI</b><i>Transcrevendo…</i></div><em className="live-pill">●</em></div>
+                  <div className="mock-row mock-row-live"><span className="mock-avatar">AI</span><div><b>Conselho · Meet AI</b><i>Transcrevendo…</i></div><em className="live-pill"><Dot aria-hidden="true" className="h-2 w-2 fill-[#ef4444] text-[#ef4444]" /></em></div>
                   <div className="mock-row"><span className="mock-avatar">AC</span><div><b>Ana Costa</b><i>Oração</i></div><em>18:00</em></div>
-                  <div className="mock-nav"><span>⌂</span><span>▤</span><span>👥</span><span>📖</span><span>🎥</span><span>🔔</span></div>
+                  <div className="mock-nav">
+                    <Home aria-hidden="true" className="h-3.5 w-3.5 text-[#95C121]" />
+                    <LayoutGrid aria-hidden="true" className="h-3.5 w-3.5 text-[#95C121]/70" />
+                    <Users aria-hidden="true" className="h-3.5 w-3.5 text-[#95C121]/70" />
+                    <BookOpen aria-hidden="true" className="h-3.5 w-3.5 text-[#95C121]/70" />
+                    <Video aria-hidden="true" className="h-3.5 w-3.5 text-[#95C121]/70" />
+                    <Bell aria-hidden="true" className="h-3.5 w-3.5 text-[#95C121]/70" />
+                  </div>
                 </div>
               </div>
-              <div className="float-card float-1"><span className="fc-icon">✨</span><div><b>Sermão gerado em 2s</b><small>Mateus 11:22-24</small></div></div>
-              <div className="float-card float-2"><span className="fc-icon">🩺</span><div><b>Meet AI</b><small>Relatório confidencial</small></div></div>
-              <div className="float-card float-3"><span className="fc-icon">💬</span><div><b>WhatsApp</b><small>71% de confirmações</small></div></div>
+              <div className="float-card float-1"><span className="fc-icon"><Sparkles aria-hidden="true" className="h-5 w-5 text-[#95C121]" /></span><div><b>Sermão gerado em 2s</b><small>Mateus 11:22-24</small></div></div>
+              <div className="float-card float-2"><span className="fc-icon"><Stethoscope aria-hidden="true" className="h-5 w-5 text-[#3261AB]" /></span><div><b>Meet AI</b><small>Relatório confidencial</small></div></div>
+              <div className="float-card float-3"><span className="fc-icon"><MessageCircle aria-hidden="true" className="h-5 w-5 text-[#25D366]" /></span><div><b>WhatsApp</b><small>71% de confirmações</small></div></div>
             </div>
           </div>
         </section>
@@ -329,7 +380,8 @@ export function SitePage() {
       <Section id="solucao" title="Um aplicativo, seis módulos essenciais" subtitle="Interface mobile-first pensada para o ritmo do pastor entre cultos, palestras e visitas — com tudo em português.">
         <div className="features-grid">
           {MODULOS.map((modulo) => (
-            <article key={modulo.título} className="feature-card">
+            <article key={modulo.título} className={`feature${modulo.novo ? ' feature-novo' : ''}`}>
+              <span className="f-icon"><ModuloIcon icone={modulo.icone} className="h-6 w-6 text-[#002645]" /></span>
               <h3>{modulo.título}</h3>
               <p>{modulo.descrição}</p>
               <ul className="feature-items">
@@ -433,7 +485,7 @@ export function SitePage() {
           <Card className="flex-1"><CardContent className="p-4"><div><b>R$ 240,00</b><span>ticket médio por assento (ano 1–3)</span></div></CardContent></Card>
         </div>
         <div className="info-strip">
-          <span className="strip-icon">💡</span>
+          <span className="strip-icon"><Lightbulb aria-hidden="true" className="h-6 w-6 text-[#95C121]" /></span>
           <div><strong>Insight de nicho:</strong> <span>{MERCADO.insight}</span></div>
         </div>
       </Section>
@@ -441,14 +493,14 @@ export function SitePage() {
       {/* ===== Integrações ===== */}
       <Section id="integracoes" title="Conecte o que você já usa" subtitle="Backend opcional com banco de dados seguro, servidor de IA e aplicativo instalável." classe="alt">
         <div className="integrations-grid">
-          <div className="int-card"><span>🗓️</span><b>Google Calendar</b><small>Sincronização de eventos</small></div>
-          <div className="int-card"><span>📨</span><b>Outlook</b><small>Calendário corporativo</small></div>
-          <div className="int-card"><span>🍎</span><b>Apple Calendar</b><small>Agenda do iPhone/iPad</small></div>
-          <div className="int-card"><span>🎥</span><b>Google Meet</b><small>Tele-aconselhamento com IA</small></div>
-          <div className="int-card"><span>💬</span><b>WhatsApp API</b><small>Lembretes e confirmações</small></div>
-          <div className="int-card"><span>⚡</span><b>Banco de Dados</b><small>Segurança e autenticação</small></div>
-          <div className="int-card"><span>🤖</span><b>Inteligência Artificial</b><small>Geração de sermões</small></div>
-          <div className="int-card"><span>📦</span><b>App Android</b><small>Aplicativo nativo</small></div>
+          <div className="int-card"><Calendar aria-hidden="true" className="h-5 w-5 text-[#3261AB]" /><b>Google Calendar</b><small>Sincronização de eventos</small></div>
+          <div className="int-card"><CalendarClock aria-hidden="true" className="h-5 w-5 text-[#3261AB]" /><b>Outlook</b><small>Calendário corporativo</small></div>
+          <div className="int-card"><Calendar aria-hidden="true" className="h-5 w-5 text-[#3261AB]" /><b>Apple Calendar</b><small>Agenda do iPhone/iPad</small></div>
+          <div className="int-card"><Video aria-hidden="true" className="h-5 w-5 text-[#3261AB]" /><b>Google Meet</b><small>Tele-aconselhamento com IA</small></div>
+          <div className="int-card"><MessageCircle aria-hidden="true" className="h-5 w-5 text-[#25D366]" /><b>WhatsApp API</b><small>Lembretes e confirmações</small></div>
+          <div className="int-card"><Database aria-hidden="true" className="h-5 w-5 text-[#002645]" /><b>Banco de Dados</b><small>Segurança e autenticação</small></div>
+          <div className="int-card"><Bot aria-hidden="true" className="h-5 w-5 text-[#95C121]" /><b>Inteligência Artificial</b><small>Geração de sermões</small></div>
+          <div className="int-card"><Smartphone aria-hidden="true" className="h-5 w-5 text-[#002645]" /><b>App Android</b><small>Aplicativo nativo</small></div>
         </div>
       </Section>
 
@@ -526,7 +578,7 @@ export function SitePage() {
           </div>
         </div>
         <div className="moat-box">
-          <span>🛡️</span>
+          <span className="moat-ico"><Shield aria-hidden="true" className="h-6 w-6" /></span>
           <div><strong>Vantagem competitiva:</strong>{' '}
             A união de funcionamento offline, IA pastoral e Meet/WhatsApp cria uma vantagem difícil de replicar: quem introduzir os relatórios de aconselhamento e o controle da agenda via WhatsApp antes dos concorrentes trava a conta do pastor por custo de troca imenso.</div>
         </div>
@@ -675,7 +727,7 @@ export function SitePage() {
       <Section id="documentos" title="Material completo para apresentação" subtitle="Todos os documentos abrem em nova aba e podem ser impressos em PDF diretamente pelo navegador.">
         <div className="docs-grid">
           <a href="/docs/proposta-investimento.html" target="_blank" rel="noopener noreferrer" className="doc-card">
-            <div className="doc-icon">📄</div>
+            <div className="doc-icon"><FileText aria-hidden="true" className="h-6 w-6 text-[#002645]" /></div>
             <div className="doc-body">
               <h3>Proposta de Investimento</h3>
               <p>Documento completo de 18 páginas: problema, solução, tecnologia, mercado, modelo de negócio, estratégia de captação, finanças, equipe, riscos e Perguntas Frequentes.</p>
@@ -684,7 +736,7 @@ export function SitePage() {
             <ArrowRight className="doc-arrow" />
           </a>
           <a href="/docs/apresentacao.html" target="_blank" rel="noopener noreferrer" className="doc-card">
-            <div className="doc-icon">🖥️</div>
+            <div className="doc-icon"><Monitor aria-hidden="true" className="h-6 w-6 text-[#002645]" /></div>
             <div className="doc-body">
               <h3>Deck de Apresentação</h3>
               <p>Apresentação em slides com narrativa formal: problema, solução, demonstração do funcionalidade, análise de mercado, projeções financeiras e pedido de capitação.</p>
@@ -756,7 +808,7 @@ export function SitePage() {
           </div>
         </div>
         <div className="container footer-bottom">
-          <p>© 2026 PastorHub. Todos os direitos reservados. Feito com ❤️ para pastores.</p>
+          <p>© 2026 PastorHub. Todos os direitos reservados. Feito com <Heart aria-hidden="true" className="h-4 w-4" /> para pastores.</p>
         </div>
       </footer>
     </div>

@@ -37,9 +37,9 @@
 - Consumes: current catalog and site icon calls.
 - Produces: list of icon names, contexts, semantic meaning.
 
-- [ ] **Step 1: Inventory current icon usage**
-- [ ] **Step 2: Build semantic mapping old name -> canonical name**
-- [ ] **Step 3: Commit**
+- [x] **Step 1: Inventory current icon usage**
+- [x] **Step 2: Build semantic mapping old name -> canonical name**
+- [x] **Step 3: Commit**
 
 ### Task 2: Create canonical catalog and style tokens
 
@@ -52,9 +52,9 @@
 **Interfaces:**
 - Produces: `icon(name, cls)` and React `Icon` API.
 
-- [ ] **Step 1: Write failing token test**
-- [ ] **Step 2: Implement canonical catalog/tokens**
-- [ ] **Step 3: Run tests**
+- [x] **Step 1: Write failing token test**
+- [x] **Step 2: Implement canonical catalog/tokens**
+- [x] **Step 3: Run tests**
 
 ### Task 3: Migrate static institutional icons
 
@@ -65,9 +65,9 @@
 - Consumes: canonical catalog.
 - Produces: replaced icon calls.
 
-- [ ] **Step 1: Replace icon calls**
-- [ ] **Step 2: Validate static rendering**
-- [ ] **Step 3: Commit**
+- [x] **Step 1: Replace icon calls**
+- [x] **Step 2: Validate static rendering**
+- [x] **Step 3: Commit**
 
 ### Task 4: Migrate React institutional icons
 
@@ -78,9 +78,9 @@
 - Consumes: React icon API.
 - Produces: normalized icon usage.
 
-- [ ] **Step 1: Replace icon usage**
-- [ ] **Step 2: Validate React rendering**
-- [ ] **Step 3: Commit**
+- [x] **Step 1: Replace icon usage**
+- [x] **Step 2: Validate React rendering**
+- [x] **Step 3: Commit**
 
 ### Task 5: States and accessibility
 
@@ -90,9 +90,9 @@
 **Interfaces:**
 - Produces: hover/focus/active/disabled behavior.
 
-- [ ] **Step 1: Add state styles**
-- [ ] **Step 2: Add ARIA handling**
-- [ ] **Step 3: Run checks**
+- [x] **Step 1: Add state styles**
+- [x] **Step 2: Add ARIA handling**
+- [x] **Step 3: Run checks**
 
 ### Task 6: Documentation and final validation
 
@@ -102,9 +102,9 @@
 **Interfaces:**
 - Produces: usage guide.
 
-- [ ] **Step 1: Write docs**
-- [ ] **Step 2: Run full checks**
-- [ ] **Step 3: Final report
+- [x] **Step 1: Write docs**
+- [x] **Step 2: Run full checks**
+- [x] **Step 3: Final report**
 
 ---
 

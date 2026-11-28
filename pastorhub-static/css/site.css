@@ -40,6 +40,7 @@ body {
 .mock-topbar .site-ico { flex: 0 0 auto; }
 .mock-nav .site-ico { display: inline-flex; align-items: center; justify-content: center; }
 .mock-nav .site-ico:first-child { color: var(--lime); }
+a:focus-visible .site-ico { outline: 2px solid var(--lime); outline-offset: 2px; border-radius: 6px; }
 
 /* ---------- Botões ---------- */
 .btn {
