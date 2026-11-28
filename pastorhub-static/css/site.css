@@ -19,7 +19,8 @@
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; scroll-padding-top: 73px; }
+html:has(body.ph-demo-on) { scroll-padding-top: calc(var(--ph-demo-h, 39px) + 73px); }
 
 body {
   font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
@@ -65,11 +66,13 @@ body {
 
 /* ---------- Header ---------- */
 .site-header {
-  position: sticky; top: 0; z-index: 50;
+  position: fixed; inset: 0 0 auto 0; z-index: 50;
   background: rgba(255, 255, 255, .92);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--line);
 }
+body.ph-demo-on .site-header { top: var(--ph-demo-h, 39px); }
+.site-header + main { padding-top: 73px; }
 .header-inner { display: flex; align-items: center; gap: 24px; height: 72px; }
 
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--navy); }

@@ -198,7 +198,7 @@ export function SitePage() {
   
 
   return (
-    <div className="site-scope pt-4">
+    <div className="site-scope">
       {/* ===== Topo ===== */}
       <header className="site-header">
         <div className="container header-inner">

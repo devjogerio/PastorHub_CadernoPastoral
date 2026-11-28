@@ -3,8 +3,12 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 const cssPath = fileURLToPath(new URL('../site.css', import.meta.url));
+const staticCssPath = fileURLToPath(
+  new URL('../../../pastorhub-static/css/site.css', import.meta.url),
+);
 const pagePath = fileURLToPath(new URL('../../features/site/SitePage.tsx', import.meta.url));
 const css = readFileSync(cssPath, 'utf8');
+const staticCss = readFileSync(staticCssPath, 'utf8');
 
 /* O reset do site institucional precisa ficar em @layer base e escopado:
    regras universais fora de camada vencem utilitários do Tailwind e zeram
@@ -25,7 +29,23 @@ describe('reset CSS do site institucional', () => {
   });
 
   it('aplica o escopo na raiz do SitePage', () => {
-    expect(page).toMatch(/<div className="site-scope pt-4">/);
+    expect(page).toMatch(/<div className="site-scope">/);
+  });
+});
+
+/* Cabecalho do site institucional fica fixo nas duas implementacoes, com
+   compensacao de altura e recuo dos anchors para nao esconder o conteudo. */
+describe('cabecalho fixo do site institucional', () => {
+  it('fixa o header e compensa a altura no CSS do app', () => {
+    expect(css).toMatch(/\.site-header\s*\{[^}]*position:\s*fixed/s);
+    expect(css).toContain('.site-scope { padding-top: 73px; }');
+    expect(css).toContain('scroll-padding-top: 129px;');
+  });
+
+  it('fixa o header e compensa a altura no CSS estatico', () => {
+    expect(staticCss).toMatch(/\.site-header\s*\{[^}]*position:\s*fixed/s);
+    expect(staticCss).toContain('.site-header + main { padding-top: 73px; }');
+    expect(staticCss).toContain('scroll-padding-top: 73px;');
   });
 });
 
