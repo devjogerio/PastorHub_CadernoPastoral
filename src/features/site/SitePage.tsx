@@ -43,8 +43,8 @@ import { INVESTIDOR } from './investidor';
 
 /* ============================================================
    Site institucional — portada do site.html + js/investidor.js.
-   Dados do produto, problema, solução, mercado, concorrência,
-   roadmap e FAQ portados 1:1.
+   Dados do produto, problema, solução, mercado, concorrência
+   e FAQ portados 1:1.
    ============================================================ */
 
 interface ItemTela {
@@ -135,8 +135,8 @@ const VERSOES = [
   { tag: 'Mobile', titulo: 'Celular', texto: 'Interface vertical com navegação inferior, ideal para usar no campo e durante a pastoral.' },
   { tag: 'Tablet', titulo: 'Tablet', texto: 'Navegação horizontal no topo e colunas duplas para estudar e planejar com mais espaço.' },
   { tag: 'Desktop', titulo: 'Computador', texto: 'Menu lateral fixo, grade em duas colunas e painel lateral com agenda, alertas e status do sistema.' },
-  { tag: 'Admin', titulo: 'Painel de gestão', texto: 'Investimento, unit economics, Meet AI, WhatsApp, mercado, roadmap, logs e configurações.' },
-  { tag: 'Docs', titulo: 'Documentos', texto: 'Proposta de investimento de 18 páginas, deck de apresentação, ficha técnica, manual e roadmap.' },
+  { tag: 'Admin', titulo: 'Painel de gestão', texto: 'Investimento, unit economics, Meet AI, WhatsApp, mercado, logs e configurações.' },
+  { tag: 'Docs', titulo: 'Documentos', texto: 'Proposta de investimento de 18 páginas, deck de apresentação, ficha técnica, manual.' },
 ];
 
 const FINANCEIRO = {
@@ -433,12 +433,12 @@ export function SitePage() {
           </Link>
           <Link to="admin" className="version-card">
             <span className="v-tag">Admin</span><h3>Painel de gestão</h3>
-            <p>Investimento, unit economics, Meet AI, WhatsApp, mercado, roadmap, logs e configurações.</p>
+            <p>Investimento, unit economics, Meet AI, WhatsApp, mercado, logs e configurações.</p>
             <span className="v-link">Abrir painel admin →</span>
           </Link>
           <Link to="docs" className="version-card">
             <span className="v-tag">Docs</span><h3>Documentos</h3>
-            <p>Proposta de investimento de 18 páginas, deck de apresentação, ficha técnica, manual e roadmap.</p>
+            <p>Proposta de investimento de 18 páginas, deck de apresentação, ficha técnica, manual.</p>
             <span className="v-link">Ver documentos →</span>
           </Link>
         </div>
@@ -453,7 +453,7 @@ export function SitePage() {
             <span className="v-link">Explorar a biblioteca →</span>
           </a>
           <a href="/docs/biblioteca.html" target="_blank" rel="noopener noreferrer" className="version-card">
-            <span className="v-tag">Plano</span><h3>Plano de ação e roadmap</h3>
+            <span className="v-tag">Plano</span><h3>Plano de ação</h3>
             <p>Quatro fases: fundação e acervo, leitor integrado, curadoria no painel e inteligência com áudio.</p>
             <span className="v-link">Ver o plano completo →</span>
           </a>
