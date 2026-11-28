@@ -11,7 +11,7 @@ import {
   SelectValue,
 } from "./ui/select";
 import { SheetHeader, SheetTitle, SheetDescription, SheetFooter } from "./ui/sheet";
-import { Sparkles, Loader2, BookOpen } from "lucide-react";
+import { Sparkles, Loader2, BookOpen , AlertTriangle} from "lucide-react";
 import { toast } from "sonner@2.0.3";
 import type { Sermon } from "../types";
 
@@ -383,7 +383,7 @@ Use formatação HTML simples (h2, h3, p, strong, em, ul, li) para estruturar o 
 
         {/* Nota sobre API */}
         <div className="bg-yellow-50 dark:bg-yellow-950/20 rounded-lg p-4 space-y-2 border border-yellow-200 dark:border-yellow-900">
-          <p className="text-sm">⚠️ Integração com OpenAI</p>
+          <p className="text-sm flex items-center gap-2"><AlertTriangle className="h-4 w-4" aria-hidden="true" />Integração com OpenAI</p>
           <p className="text-xs text-muted-foreground">
             Para usar a geração real com IA, você precisará configurar sua API Key da OpenAI no backend.
             Por enquanto, este é um protótipo funcional com conteúdo de exemplo.

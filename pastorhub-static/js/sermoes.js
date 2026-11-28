@@ -28,7 +28,7 @@
           '</div>' +
         '</div>' +
         ((offline || naFila > 0)
-          ? '<div class="mode-chip">🟢 Modo Offline • ' + total + ' sermões salvos localmente' + (naFila ? ' • ' + naFila + ' na fila' : '') + '</div>'
+          ? '<div class="mode-chip">' + icon('dot','icon-sm') + ' Modo Offline • ' + total + ' sermões salvos localmente' + (naFila ? ' • ' + naFila + ' na fila' : '') + '</div>'
           : '') +
         '<div class="stat-grid">' +
           statBtnHTML({ label: 'Total', value: total, icon: 'book-open', bg: 'bg-navy', toast: 'Total: ' + total + ' sermões' }) +
@@ -151,7 +151,7 @@
         '<div class="field"><label>Tom do Sermão (opcional)</label><select id="gen-tom"><option value="" disabled selected>Selecione o tom</option><option>Encorajador</option><option>Desafiador</option><option>Consolador</option><option>Evangelístico</option><option>Profético</option><option>Pastoral</option></select></div>' +
         '<div class="field"><label>Observações Especiais</label><textarea id="gen-obs" rows="4" placeholder="Ex: Incluir ilustrações sobre família, enfatizar aplicação prática, usar linguagem jovem..."></textarea></div>' +
         '<div class="info-box lime"><div>' + icon('book-open', 'icon-sm') + '</div><div><strong>Dicas para melhores resultados</strong><ul><li>Seja específico no tema central do sermão</li><li>Indique o contexto do público-alvo</li><li>Use as observações para personalizar o conteúdo</li><li>Após gerar, você pode editar e refinar o texto</li><li>A IA é uma ferramenta de auxílio, sempre revise o conteúdo teológico</li></ul></div></div>' +
-        '<div class="info-box yellow"><div>⚠️</div><div><strong>Integração com OpenAI:</strong> Para usar a geração real com IA, você precisará configurar sua API Key da OpenAI no backend. Por enquanto, este é um protótipo funcional com conteúdo de exemplo.</div></div>',
+        '<div class="info-box yellow">'+icon('alert','icon-sm')+'<div><strong>Integração com OpenAI:</strong> Para usar a geração real com IA, você precisará configurar sua API Key da OpenAI no backend. Por enquanto, este é um protótipo funcional com conteúdo de exemplo.</div></div>',
       footer:
         '<button class="btn outline" data-action="close-sheet" type="button">Cancelar</button>' +
         '<button class="btn primary" data-action="gerar-sermao" type="button" id="btn-gerar">' + icon('sparkles', 'icon-sm') + 'Gerar Sermão</button>',
@@ -259,7 +259,7 @@
           '<div class="badges">' +
             '<span class="badge badge-lime">' + escapeHtml(s.tipo_sermao) + '</span>' +
             '<span class="badge badge-outline" style="color:#fff;border-color:rgba(255,255,255,.4)">' + escapeHtml(s.publico_alvo) + '</span>' +
-            (s.status_pregado ? '<span class="badge badge-green">✓ Pregado</span>' : '') +
+            (s.status_pregado ? '<span class="badge badge-green">' + icon('check','icon-sm') + ' Pregado</span>' : '') +
           '</div>' +
         '</div>' +
         (s.status_pregado
@@ -285,7 +285,7 @@
         '<div class="field"><label>Público-Alvo</label><select id="ed-publico">' + ['Geral', 'Igreja Local', 'Jovens', 'Adultos', 'Idosos', 'Crianças'].map((t) => '<option' + (t === s.publico_alvo ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></div>' +
         '<div class="field"><label>Tags</label><input id="ed-tags" type="text" value="' + escapeHtml((s.tags || []).join(', ')) + '" placeholder="fé, milagres, marcos"><span class="hint">Separadas por vírgula</span></div>' +
         '<div class="field"><label>Conteúdo (HTML)</label><textarea id="ed-conteudo" rows="20" style="font-family:monospace;font-size:.75rem">' + escapeHtml(s.conteudo_html) + '</textarea><span class="hint">Você pode editar o HTML diretamente. Use tags como &lt;h2&gt;, &lt;h3&gt;, &lt;p&gt;, &lt;ul&gt;, &lt;li&gt;, &lt;strong&gt;, &lt;em&gt;</span></div>' +
-        '<div class="info-box blue"><div>💡</div><div><strong>Dica:</strong> Edite com cuidado. As alterações no HTML afetarão a visualização do sermão.</div></div>';
+        '<div class="info-box blue">'+icon('lightbulb','icon-sm')+'<div><strong>Dica:</strong> Edite com cuidado. As alterações no HTML afetarão a visualização do sermão.</div></div>';
     }
 
     function abaDet() {
@@ -304,7 +304,7 @@
           '<div><strong style="color:var(--navy)">Palavras:</strong> ' + ((s.conteudo_plain || '').split(/\s+/).filter(Boolean).length) + '</div>' +
           '<div><strong style="color:var(--navy)">Caracteres:</strong> ' + (s.conteudo_plain || '').length + '</div>' +
         '</div></div>' +
-        '<div class="info-box lime" style="margin-top:.9rem"><div>📝</div><div><strong>Sobre este sermão</strong><ul><li>O conteúdo é salvo localmente no dispositivo</li><li>Você pode exportar para PDF ou TXT</li><li>Edite livremente o HTML do sermão</li><li>Marque como pregado após utilizar</li></ul></div></div>';
+        '<div class="info-box lime" style="margin-top:.9rem">'+icon('edit','icon-sm')+'<div><strong>Sobre este sermão</strong><ul><li>O conteúdo é salvo localmente no dispositivo</li><li>Você pode exportar para PDF ou TXT</li><li>Edite livremente o HTML do sermão</li><li>Marque como pregado após utilizar</li></ul></div></div>';
 
       const chk = document.getElementById('ed-pregado');
       chk.addEventListener('change', () => {
@@ -456,7 +456,7 @@ footer { margin-top: 2rem; border-top: 1px solid #ddd; padding-top: .8rem; font-
 <div class="tags">Tags: ${(s.tags || []).map((t) => '#' + escapeHtml(t)).join(', ')}</div>
 <hr>
 ${window.sanitizeHtml ? window.sanitizeHtml(s.conteudo_html) : escapeHtml(s.conteudo_html)}
-<footer>Gerado por PastorHub - Caderno do Pastor<br>Criado em: ${fmtDateBR(s.data_criacao)}${s.status_pregado ? '<br><span class="pregado">✓ Pregado em ' + fmtDateBR(s.data_pregado) + (s.local_pregado ? ' - ' + escapeHtml(s.local_pregado) : '') + '</span>' : ''}</footer>
+<footer>Gerado por PastorHub - Caderno do Pastor<br>Criado em: ${fmtDateBR(s.data_criacao)}${s.status_pregado ? '<br><span class="pregado">Pregado em ' + fmtDateBR(s.data_pregado) + (s.local_pregado ? ' - ' + escapeHtml(s.local_pregado) : '') + '</span>' : ''}</footer>
 </body></html>`;
   }
 
@@ -475,7 +475,7 @@ ${window.sanitizeHtml ? window.sanitizeHtml(s.conteudo_html) : escapeHtml(s.cont
     txt += 'Tema: ' + s.tema + '\n';
     txt += 'Tags: ' + (s.tags || []).map((t) => '#' + t).join(', ') + '\n';
     if (s.status_pregado) {
-      txt += '✓ PREGADO\n';
+      txt += '[OK] PREGADO\n';
       txt += 'Data: ' + fmtDateBR(s.data_pregado) + '\n';
       if (s.local_pregado) txt += 'Local: ' + s.local_pregado + '\n';
     }

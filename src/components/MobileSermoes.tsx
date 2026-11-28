@@ -1,7 +1,7 @@
 import { useState, lazy, Suspense } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Button } from './ui/button';
-import { BookOpen, Plus, RefreshCw, Search } from 'lucide-react';
+import { BookOpen, Circle, Plus, RefreshCw, Search } from 'lucide-react';
 import { Input } from './ui/input';
 import { Sheet, SheetContent, SheetTrigger } from './ui/sheet';
 import { toast } from 'sonner@2.0.3';
@@ -169,7 +169,7 @@ export function MobileSermoes() {
         {/* Status indicator */}
         {!useSupabase && (
           <div className="text-xs text-muted-foreground bg-muted/30 rounded px-2 py-1 inline-flex items-center gap-1">
-            {isOnline ? '🟢' : '🔴'} Modo {useSupabase ? 'Online' : 'Offline'} •{' '}
+            <Circle className={`h-2.5 w-2.5 ${isOnline ? 'fill-green-500 text-green-500' : 'fill-red-500 text-red-500'}`} aria-hidden="true" /> Modo {useSupabase ? 'Online' : 'Offline'} •{' '}
             {storageStats.sermoesCount} sermões salvos localmente
           </div>
         )}

@@ -92,7 +92,7 @@
           (hoje
             ? '<div class="vers-preview"><div class="ref">' + esc(hoje.ref) + ' · ' + esc(hoje.versao || cfg.versao) + '</div><div class="txt">“' + esc(hoje.texto) + '”</div></div>'
             : '<p style="color:var(--muted)">Nenhum versículo ativo no banco. Ative pelo menos um.</p>') +
-          '<div class="info-box blue" style="margin-top:14px"><div>💡</div><div>O versículo é sorteado de forma aleatória e trocado a cada 3 minutos: todos os usuários veem o mesmo versículo enquanto a janela durar. O envio automático continua 1×/dia no horário configurado.</div></div>') +
+          '<div class="info-box blue" style="margin-top:14px">'+icon('lightbulb','icon-sm')+'<div>O versículo é sorteado de forma aleatória e trocado a cada 3 minutos: todos os usuários veem o mesmo versículo enquanto a janela durar. O envio automático continua 1×/dia no horário configurado.</div></div>') +
       '</div>' +
 
       panel('Banco de versículos',
@@ -137,7 +137,7 @@
     const reg = V.enviar('manual', true);
     if (!reg) { toast('Nenhum versículo ativo no banco', 'err'); return; }
     const canalWa = reg.canais.whatsapp;
-    toast('Versículo enviado · ' + reg.ref + (canalWa === 'enviado' ? ' · WhatsApp ✓' :
+    toast('Versículo enviado · ' + reg.ref + (canalWa === 'enviado' ? ' · WhatsApp enviado' :
       canalWa.startsWith('pendente') ? ' · WhatsApp aguardando integração' : ''), 'ok');
     api.render();
   };
@@ -243,7 +243,7 @@
 
   /* envio automático acontece: atualiza a seção se estiver aberta */
   document.addEventListener('pastorhub:versiculo', () => {
-    api.toast('📖 Versículo do dia enviado · ' + (V.doDia() || {}).ref, 'ok');
+    api.toast('Versículo do dia enviado · ' + (V.doDia() || {}).ref, 'ok');
     if (api.state.section === 'versiculos') api.render();
   });
 })();

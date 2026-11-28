@@ -18,6 +18,7 @@ import {
   type LivroBiblioteca,
   type TipoAquisicao,
 } from '../../lib/biblioteca';
+import { IconeLivro } from './IconeLivro';
 import { Link } from '../../app/router';
 import { AquisicaoDialog } from './AquisicaoDialog';
 import { useFavoritosBiblioteca } from './useFavoritosBiblioteca';
@@ -100,7 +101,7 @@ export function LivroDetalhe({ livroId }: LivroDetalheProps) {
           style={{ background: livro.gradiente }}
           aria-hidden="true"
         >
-          {livro.emoji}
+          <IconeLivro icone={livro.icone} className="h-14 w-14 text-white" />
         </div>
         <div className="min-w-0 flex-1">
           <Badge

@@ -3,7 +3,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/
 import { Button } from "./ui/button";
 import { Badge } from "./ui/badge";
 import { Input } from "./ui/input";
-import { Sparkles, Download, Copy, RefreshCw, BookOpen } from "lucide-react";
+import { Sparkles, Download, Copy, RefreshCw, BookOpen , Target} from "lucide-react";
 import { Textarea } from "./ui/textarea";
 import { Label } from "./ui/label";
 import {
@@ -261,17 +261,17 @@ export function PalestrasIA() {
             <CardContent className="space-y-3 text-sm">
               <div className="p-3 bg-muted/30 rounded-lg">
                 <p className="text-muted-foreground">
-                  ✨ Seja específico no tema para melhores resultados
+                  <span className="flex items-center gap-2"><Sparkles className="h-4 w-4" aria-hidden="true" />Seja específico no tema para melhores resultados</span>
                 </p>
               </div>
               <div className="p-3 bg-muted/30 rounded-lg">
                 <p className="text-muted-foreground">
-                  📖 Revise e personalize o conteúdo gerado
+                  <span className="flex items-center gap-2"><BookOpen className="h-4 w-4" aria-hidden="true" />Revise e personalize o conteúdo gerado</span>
                 </p>
               </div>
               <div className="p-3 bg-muted/30 rounded-lg">
                 <p className="text-muted-foreground">
-                  🎯 Adapte ao contexto da sua comunidade
+                  <span className="flex items-center gap-2"><Target className="h-4 w-4" aria-hidden="true" />Adapte ao contexto da sua comunidade</span>
                 </p>
               </div>
             </CardContent>

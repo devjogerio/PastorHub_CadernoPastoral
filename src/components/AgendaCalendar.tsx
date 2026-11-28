@@ -36,9 +36,9 @@ export function AgendaCalendar() {
   ];
 
   const sincronizacoes = [
-    { nome: "Google Calendar", status: "conectado", icone: "🔵" },
-    { nome: "Microsoft Outlook", status: "desconectado", icone: "🔷" },
-    { nome: "Apple Calendar", status: "desconectado", icone: "🍎" },
+    { nome: "Google Calendar", status: "conectado", icone: CalendarIcon },
+    { nome: "Microsoft Outlook", status: "desconectado", icone: CalendarIcon },
+    { nome: "Apple Calendar", status: "desconectado", icone: CalendarIcon },
   ];
 
   return (
@@ -131,7 +131,7 @@ export function AgendaCalendar() {
               {sincronizacoes.map((sinc, index) => (
                 <div key={index} className="flex items-center justify-between p-3 border rounded-lg">
                   <div className="flex items-center gap-2">
-                    <span className="text-lg">{sinc.icone}</span>
+                    <span className="flex h-8 w-8 items-center justify-center rounded-md bg-muted"><sinc.icone className="h-4 w-4" aria-hidden="true" /></span>
                     <div>
                       <p className="text-sm">{sinc.nome}</p>
                       <p className="text-xs text-muted-foreground">{sinc.status}</p>

@@ -17,6 +17,7 @@ import {
   type LivroBiblioteca,
   type TipoAquisicao,
 } from '../../lib/biblioteca';
+import { IconeLivro } from './IconeLivro';
 import { Link, navegar } from '../../app/router';
 import { AmostraDialog } from './AmostraDialog';
 import { AquisicaoDialog } from './AquisicaoDialog';
@@ -133,7 +134,7 @@ export function BibliotecaCatalogo() {
                 className="flex h-24 w-16 shrink-0 items-center justify-center rounded-lg text-2xl shadow-inner"
                 style={{ background: livro.gradiente }}
               >
-                <span aria-hidden="true">{livro.emoji}</span>
+                <IconeLivro icone={livro.icone} className="h-8 w-8 text-white" />
               </Link>
               <div className="min-w-0 flex-1">
                 <div className="flex items-start justify-between gap-2">

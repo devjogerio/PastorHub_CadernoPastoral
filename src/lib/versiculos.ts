@@ -109,6 +109,6 @@ export function textoParaCompartilhar(versiculo: Versiculo): string {
 }
 
 export function linkWhatsApp(versiculo: Versiculo): string {
-  const texto = `📖 *${versiculo.ref}* (${versiculo.versao || 'ACF'})\n“${versiculo.texto}”\n\nEnviado pelo PastorHub`;
+  const texto = `*${versiculo.ref}* (${versiculo.versao || 'ACF'})\n“${versiculo.texto}”\n\nEnviado pelo PastorHub`;
   return `https://wa.me/?text=${encodeURIComponent(texto)}`;
 }

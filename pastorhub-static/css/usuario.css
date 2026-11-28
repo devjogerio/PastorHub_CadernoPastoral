@@ -37,9 +37,13 @@ body {
   overflow-x: hidden;
 }
 
-.icon { width: 20px; height: 20px; flex-shrink: 0; }
-.icon-sm { width: 16px; height: 16px; }
-.icon-lg { width: 24px; height: 24px; }
+/* Sistema de icones padrao */
+.icon, .site-ico { display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; flex-shrink:0; vertical-align:middle; color:currentColor; }
+.icon-sm, .site-ico.icon-sm { width:16px; height:16px; }
+.icon-md, .site-ico.icon-md { width:20px; height:20px; }
+.icon-lg, .site-ico.icon-lg { width:24px; height:24px; }
+.icon-xl, .site-ico.icon-xl { width:32px; height:32px; }
+a:focus-visible .icon, button:focus-visible .icon, a:focus-visible .site-ico, button:focus-visible .site-ico { outline:2px solid var(--lime, #95C121); outline-offset:2px; border-radius:4px; }
 
 [hidden] { display: none !important; }
 

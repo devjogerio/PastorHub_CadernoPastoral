@@ -223,7 +223,7 @@
       const modulos = [
         {
           t: '1 · Caderno do Pastor (Sermões)',
-          ic: '📖',
+          ic: 'book-open',
           passos: [
             ['Abra a aba Sermões', 'Na navegação inferior, toque em <b>Sermões</b>. No topo você vê Total, Pregados, Aguardando e a fila de sincronização.'],
             ['Crie um sermão com IA', 'Toque em <b>“Criar Novo Sermão com IA”</b>. Preencha Texto Bíblico, Tema Central, Tipo e Público (obrigatórios) e opcionalmente título, tom e observações.'],
@@ -234,7 +234,7 @@
         },
         {
           t: '2 · Agenda',
-          ic: '📅',
+          ic: 'calendar',
           passos: [
             ['Veja o dia', 'A aba <b>Eventos</b> lista os próximos compromissos com tipo, local e status. O botão <b>+ Novo</b> abre a ficha de compromisso.'],
             ['Sincronize calendários', 'Na aba <b>Integrações</b>, conecte Google Calendar, Outlook ou Apple Calendar.'],
@@ -243,7 +243,7 @@
         },
         {
           t: '3 · Atendimentos',
-          ic: '🤝',
+          ic: 'handshake',
           passos: [
             ['Registre', 'Aba <b>Atendimento</b> → <b>+ Novo</b>: nome, data, hora, tipo, modalidade, motivo e observações.'],
             ['Acompanhe', 'Use as tabs <b>Todos / Agendados / Concluídos</b> e a busca para filtrar por nome ou motivo.'],
@@ -251,7 +251,7 @@
         },
         {
           t: '4 · Conselho (Meet AI)',
-          ic: '🩺',
+          ic: 'stethoscope',
           passos: [
             ['Crie a sessão', 'Em <b>Conselho</b>, toque em <b>“Nova Sessão de Aconselhamento”</b>: membro, data, hora, tipo e link do Google Meet.'],
             ['Acompanhe a transcrição', 'Ao iniciar, o áudio é transcrito em tempo real, com os turnos Pastor/Membro e um cronômetro.'],
@@ -261,7 +261,7 @@
         },
         {
           t: '5 · Recursos e Alertas',
-          ic: '📚',
+          ic: 'library',
           passos: [
             ['Biblioteca', 'Na aba <b>Recursos</b>, gere palestras com IA ou adicione vídeos ao catálogo.'],
             ['Alertas', 'Em <b>Alertas</b>, veja avisos por prioridade e ajuste preferências de notificação.'],
@@ -269,7 +269,7 @@
         },
         {
           t: '6 · Assistente de estudo (IA + RAG)',
-          ic: '🤖',
+          ic: 'bot',
           passos: [
             ['Abra o assistente', 'No Início, toque no cartão <b>“Assistente de estudo”</b>. Também há atalhos em Sermões e Conselho.'],
             ['Escolha o agente', 'Homilética (sermões), Aconselhamento (casos e histórico) ou Pastoral Geral (agenda e recursos).'],
@@ -282,13 +282,13 @@
 
       set('#manual-modulos', modulos.map((m) =>
         '<div class="mini-card" style="margin-bottom:14px">' +
-          '<h4 style="font-size:1.05rem">' + m.ic + ' ' + esc(m.t) + '</h4>' +
+          '<h4 style="font-size:1.05rem">' + icon(m.ic,'icon-sm') + ' ' + esc(m.t) + '</h4>' +
           m.passos.map((p, i) =>
             '<div class="step-block"><div class="num">' + (i + 1) + '</div><div class="c"><h4>' + esc(p[0]) + '</h4><p>' + p[1] + '</p></div></div>').join('') +
         '</div>').join(''));
 
       set('#manual-modulos-lista', modulos.map((m) =>
-        '<div class="mini-card"><h4>' + m.ic + ' ' + esc(m.t) + '</h4><p>' + m.passos.length + ' passos</p></div>').join(''));
+        '<div class="mini-card"><h4>' + icon(m.ic,'icon-sm') + ' ' + esc(m.t) + '</h4><p>' + m.passos.length + ' passos</p></div>').join(''));
 
       set('#manual-faq', [
         ['Funciona sem internet?', 'Sim. É o princípio offline-first: tudo é salvo localmente e sincronizado quando a conexão voltar.'],

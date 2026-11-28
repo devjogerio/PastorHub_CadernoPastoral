@@ -131,12 +131,12 @@
 
   function abrirConfig(p, limpar) {
     const notaChave = p.servidor
-      ? '<div class="info-box blue"><div>🔑</div><div>Este serviço é chamado pelo <b>servidor</b> (Edge Function <code>ai-proxy</code> via <code>supabase secrets</code>). Nenhuma chave fica neste navegador.</div></div>'
+      ? '<div class="info-box blue">'+icon('key','icon-sm')+'<div>Este serviço é chamado pelo <b>servidor</b> (Edge Function <code>ai-proxy</code> via <code>supabase secrets</code>). Nenhuma chave fica neste navegador.</div></div>'
       : (p.console
-        ? '<div class="info-box blue"><div>🔑</div><div>Obtenha a chave em <a href="' + p.console + '" target="_blank" rel="noopener">console do provedor</a>. Por segurança, ela fica <b>apenas em memória nesta sessão</b> — não é gravada no navegador. Para uso contínuo, configure o segredo no servidor (Edge Function).</div></div>'
+        ? '<div class="info-box blue">'+icon('key','icon-sm')+'<div>Obtenha a chave em <a href="' + p.console + '" target="_blank" rel="noopener">console do provedor</a>. Por segurança, ela fica <b>apenas em memória nesta sessão</b> — não é gravada no navegador. Para uso contínuo, configure o segredo no servidor (Edge Function).</div></div>'
         : '');
     const corpo = notaChave +
-      (limpar ? '<div class="info-box yellow"><div>♻️</div><div>Rotação: cole a chave nova. Ao salvar, a chave anterior deixa de ser usada pelo PastorHub.</div></div>' : '') +
+      (limpar ? '<div class="info-box yellow">'+icon('refresh-cw','icon-sm')+'<div>Rotação: cole a chave nova. Ao salvar, a chave anterior deixa de ser usada pelo PastorHub.</div></div>' : '') +
       '<div id="cf-corpo">' + camposFormulario(p, limpar) + '</div>' +
       '<div id="cf-resultado"></div>';
 
@@ -186,7 +186,7 @@
     modal({
       title: 'Chaves · ' + p.nome,
       confirmLabel: 'Fechar',
-      body: '<div class="info-box yellow"><div>⚠️</div><div>Não compartilhe chaves. Quem tiver a chave usa a sua conta no provedor.</div></div>' + linhas,
+      body: '<div class="info-box yellow">'+icon('alert','icon-sm')+'<div>Não compartilhe chaves. Quem tiver a chave usa a sua conta no provedor.</div></div>' + linhas,
       onSave() {},
     });
   }

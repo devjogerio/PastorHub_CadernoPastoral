@@ -11,7 +11,7 @@ import {
   SelectValue,
 } from "./ui/select";
 import { SheetHeader, SheetTitle, SheetDescription, SheetFooter } from "./ui/sheet";
-import { Save, X, Calendar, MapPin, Tag, BookOpen, Copy, Share2 } from "lucide-react";
+import { Save, X, Calendar, MapPin, Tag, BookOpen, Copy, Share2 , Check, Lightbulb, FileText} from "lucide-react";
 import { Badge } from "./ui/badge";
 import { Separator } from "./ui/separator";
 import { Switch } from "./ui/switch";
@@ -104,7 +104,7 @@ export function SermonEditor({ sermon, onSave, onCancel }: SermonEditorProps) {
                 </Badge>
                 {editedSermon.status_pregado && (
                   <Badge className="bg-green-500 border-green-500">
-                    ✓ Pregado
+                    <><Check className="h-4 w-4 mr-1" aria-hidden="true" />Pregado</>
                   </Badge>
                 )}
               </div>
@@ -263,7 +263,7 @@ export function SermonEditor({ sermon, onSave, onCancel }: SermonEditorProps) {
 
             <div className="bg-blue-50 dark:bg-blue-950/20 rounded-lg p-3 border border-blue-200 dark:border-blue-900">
               <p className="text-xs">
-                💡 <strong>Dica:</strong> Edite com cuidado. As alterações no HTML afetarão a visualização do sermão.
+                <Lightbulb className="h-4 w-4 inline mr-1" aria-hidden="true" /><strong>Dica:</strong> Edite com cuidado. As alterações no HTML afetarão a visualização do sermão.
               </p>
             </div>
           </div>
@@ -355,7 +355,7 @@ export function SermonEditor({ sermon, onSave, onCancel }: SermonEditorProps) {
 
             {/* Notas de Uso */}
             <div className="bg-muted/30 rounded-lg p-4 space-y-2">
-              <p className="text-sm">📝 Sobre este sermão</p>
+              <p className="text-sm flex items-center gap-2"><FileText className="h-4 w-4" aria-hidden="true" />Sobre este sermão</p>
               <ul className="text-xs text-muted-foreground space-y-1">
                 <li>• Sermões podem ser editados a qualquer momento</li>
                 <li>• Marque como pregado para controle do seu histórico</li>

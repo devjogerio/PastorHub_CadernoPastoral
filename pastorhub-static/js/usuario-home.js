@@ -56,7 +56,7 @@
       '</button>' +
 
       '<blockquote class="home-versiculo" data-action="home-versiculo" data-hsearch="versículo ' + esc(VERSICULO.ref) + ' ' + esc(VERSICULO.texto) + '"' + anim() + '>' +
-        '<span class="home-versiculo-aspa" aria-hidden="true">❝</span>' +
+        '<span class="home-versiculo-aspa" aria-hidden="true">' + icon('quote','icon-lg') + '</span>' +
         '<p>' + esc(VERSICULO.texto) + '</p>' +
         '<cite>' + esc(VERSICULO.ref) + '</cite>' +
         '<span class="home-versiculo-dica">' + ico('share') + '</span>' +

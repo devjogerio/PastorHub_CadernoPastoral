@@ -13,6 +13,7 @@ import {
   type LivroBiblioteca,
   type TipoAquisicao,
 } from '../../lib/biblioteca';
+import { IconeLivro } from './IconeLivro';
 
 /* ============================================================
    Amostra da obra: somente leitura, sem formulário de pagamento.
@@ -67,7 +68,7 @@ function ConteudoAmostra({ livro, onFechar, onEscolherTipo }: ConteudoAmostraPro
             className="flex h-16 w-12 shrink-0 items-center justify-center rounded-lg text-2xl shadow-inner"
             style={{ background: livro.gradiente }}
           >
-            {livro.emoji}
+            <IconeLivro icone={livro.icone} className="h-7 w-7 text-white" />
           </span>
           <div className="min-w-0">
             <DialogTitle className="leading-snug text-primary">

@@ -36,7 +36,7 @@ describe('generatePlainText', () => {
       local_pregado: 'Igreja Central',
     };
     const text = generatePlainText(preachedSermon);
-    expect(text).toContain('✓ PREGADO');
+    expect(text).toContain('PREGADO');
     expect(text).toContain('Igreja Central');
   });
 });

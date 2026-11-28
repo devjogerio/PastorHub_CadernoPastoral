@@ -19,6 +19,7 @@ import {
   Download,
   Trash2,
   LogOut,
+  Heart,
 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
 
@@ -312,7 +313,7 @@ export function MobileSettings() {
           {/* Créditos */}
           <Card>
             <CardContent className="p-4 text-center text-sm text-muted-foreground">
-              <p className="mb-2">Desenvolvido com ❤️ para pastores</p>
+              <p className="mb-2 flex items-center justify-center gap-1.5">Desenvolvido com <Heart className="h-4 w-4 text-red-500" aria-hidden="true" /> para pastores</p>
               <p className="text-xs">© 2024 PastorHub. Todos os direitos reservados.</p>
             </CardContent>
           </Card>

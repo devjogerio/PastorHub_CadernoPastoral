@@ -539,6 +539,14 @@ body.theme-dark .rag-fonte { border-color: #1e2f45; }
 /* Atributo hidden precisa vencer display:flex dos componentes (ex.: tela de login) */
 [hidden] { display: none !important; }
 
+/* Sistema de icones padrao */
+.icon, .site-ico { display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; flex-shrink:0; vertical-align:middle; color:currentColor; }
+.icon-sm, .site-ico.icon-sm { width:16px; height:16px; }
+.icon-md, .site-ico.icon-md { width:20px; height:20px; }
+.icon-lg, .site-ico.icon-lg { width:24px; height:24px; }
+.icon-xl, .site-ico.icon-xl { width:32px; height:32px; }
+a:focus-visible .icon, button:focus-visible .icon, a:focus-visible .site-ico, button:focus-visible .site-ico { outline:2px solid var(--lime, #95C121); outline-offset:2px; border-radius:4px; }
+
 /* ---------- Modo escuro: contraste de componentes e textos inline ---------- */
 body.theme-dark svg text { fill: #8ba0b8 !important; }
 body.theme-dark [style*="color:var(--navy)"] { color: #e7eff9 !important; }
@@ -586,9 +594,10 @@ body.theme-dark .login-box h1 { color: #e7eff9; }
 body.theme-dark .btn-google { background: #101c2b; border-color: #1e2f45; color: #e7eff9; }
 body.theme-dark .btn-google:hover { background: #16253a; }
 
-/* ---------- Ícones: tamanho global (o painel não carrega styles.css) ---------- */
-.icon { width: 16px; height: 16px; flex-shrink: 0; }
-.icon-sm { width: 14px; height: 14px; }
+/* Admin: densidade maior, mantem tokens do sistema */
+.admin .icon, .admin .site-ico { width: 16px; height: 16px; }
+.admin .icon-sm, .admin .site-ico.icon-sm { width: 14px; height: 14px; }
+.admin .icon-lg, .admin .site-ico.icon-lg { width: 20px; height: 20px; }
 
 /* ---------- Planos & Assinaturas ---------- */
 .planos-grid { margin-top: 4px; }

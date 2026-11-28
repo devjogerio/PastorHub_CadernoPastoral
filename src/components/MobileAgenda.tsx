@@ -38,9 +38,9 @@ export function MobileAgenda() {
   ];
 
   const sincronizacoes = [
-    { nome: "Google Calendar", status: "Conectado", icone: "🔵" },
-    { nome: "Outlook", status: "Desconectado", icone: "🔷" },
-    { nome: "Apple Calendar", status: "Desconectado", icone: "🍎" },
+    { nome: "Google Calendar", status: "Conectado", icone: Calendar },
+    { nome: "Outlook", status: "Desconectado", icone: Calendar },
+    { nome: "Apple Calendar", status: "Desconectado", icone: Calendar },
   ];
 
   const stats = [
@@ -239,7 +239,7 @@ export function MobileAgenda() {
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <div className="w-12 h-12 bg-gradient-to-br from-[#002645] to-[#3261AB] rounded-xl flex items-center justify-center">
-                      <span className="text-2xl">{sinc.icone}</span>
+                      <sinc.icone className="h-5 w-5 text-white" aria-hidden="true" />
                     </div>
                     <div>
                       <p>{sinc.nome}</p>

@@ -194,7 +194,7 @@
           '<div class="list-grid">' +
           a.integracoes.map((i) =>
             '<div class="item-card" data-toast="' + (i.conectado ? escapeHtml(i.nome) + ' já está conectado' : 'Conectando com ' + escapeHtml(i.nome) + '...') + '">' +
-              '<span class="item-icon-box" style="background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;font-size:1.2rem">' + i.emoji + '</span>' +
+              '<span class="item-icon-box" style="background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff">' + icon(i.icone || 'calendar','icon-md') + '</span>' +
               '<div class="item-body">' +
                 '<div class="item-title">' + escapeHtml(i.nome) + '</div>' +
                 '<div class="item-sub">' + escapeHtml(i.status) + '</div>' +
@@ -531,7 +531,7 @@
             '<button class="link-row" data-toast="Reportar Problema: em breve" type="button"><span>Reportar Problema</span>' + icon('chevron-right', 'icon-sm') + '</button>' +
             '<button class="link-row" data-toast="Fale Conosco: em breve" type="button"><span>Fale Conosco</span>' + icon('chevron-right', 'icon-sm') + '</button>' +
           '</div></div>' +
-          '<div class="card"><div class="credits"><p>Desenvolvido com ❤️ para pastores</p><p class="tiny">© 2024 PastorHub. Todos os direitos reservados.</p></div></div>' +
+          '<div class="card"><div class="credits"><p>Desenvolvido com ' + icon("heart","icon-sm") + ' para pastores</p><p class="tiny">© 2024 PastorHub. Todos os direitos reservados.</p></div></div>' +
           '<div class="section"><button class="btn outline block danger-outline" data-action="sair" type="button">' + icon('log-out', 'icon-sm') + 'Sair da Conta</button></div>';
       }
 

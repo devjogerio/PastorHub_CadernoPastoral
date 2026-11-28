@@ -19,6 +19,6 @@ describe('sistema de icones do site institucional', () => {
   it('derivar tamanho do SiteIcons a partir da classe', () => {
     expect(icons).toContain('const SIZES = {');
     expect(icons).toContain("sm: '16'");
-    expect(icons).toContain("lg: '32'");
+    expect(icons).toContain("lg: '24'");
   });
 });

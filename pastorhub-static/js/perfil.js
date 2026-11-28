@@ -105,7 +105,7 @@
         '<div class="field"><label>Senha atual</label><input id="pw-atual" type="password" placeholder="••••••••"></div>' +
         '<div class="field"><label>Nova senha</label><input id="pw-nova" type="password" placeholder="Mínimo 8 caracteres"></div>' +
         '<div class="field"><label>Confirmar nova senha</label><input id="pw-conf" type="password" placeholder="Repita a nova senha"></div>' +
-        '<div class="info-box lime"><div>🔒</div><div>Com autenticação real (Supabase), a senha é alterada só no servidor e nunca fica neste dispositivo. No modo demonstração não existe senha real.</div></div>',
+        '<div class="info-box lime">'+icon('lock','icon-sm')+'<div>Com autenticação real (Supabase), a senha é alterada só no servidor e nunca fica neste dispositivo. No modo demonstração não existe senha real.</div></div>',
       footer:
         '<button class="btn outline" data-action="close-sheet" type="button">Cancelar</button>' +
         '<button class="btn primary" data-action="salvar-senha" type="button">' + icon('check', 'icon-sm') + 'Alterar senha</button>',
@@ -140,7 +140,7 @@
           '<div style="text-align:center"><strong>Pré-visualização</strong><span>A imagem é salva apenas neste dispositivo.</span></div>' +
         '</div>' +
         '<div class="field"><label>Selecionar imagem</label><input id="pf-foto" type="file" accept="image/*"></div>' +
-        '<div class="info-box blue"><div>🖼️</div><div>Formatos aceitos: JPG, PNG ou WEBP. A imagem é redimensionada e convertida para o armazenamento local do app.</div></div>',
+        '<div class="info-box blue">'+icon('image','icon-sm')+'<div>Formatos aceitos: JPG, PNG ou WEBP. A imagem é redimensionada e convertida para o armazenamento local do app.</div></div>',
       footer:
         '<button class="btn outline danger-outline" data-action="remover-foto" type="button">Remover foto</button>' +
         '<button class="btn primary" data-action="salvar-foto" type="button">' + icon('check', 'icon-sm') + 'Salvar foto</button>',

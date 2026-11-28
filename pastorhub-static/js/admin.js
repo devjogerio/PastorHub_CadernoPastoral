@@ -1505,7 +1505,7 @@
       title: 'Transcrição · ' + s.nome,
       confirmLabel: 'Fechar',
       body:
-        '<div class="info-box blue" style="margin:0 0 14px"><div>🎙️</div><div><strong>' + esc(s.data) + ' · ' + esc(s.duracao) + '</strong> Transcrição automática do Google Meet, com identificação de turnos.</div></div>' +
+        '<div class="info-box blue" style="margin:0 0 14px">'+icon('mic','icon-sm')+'<div><strong>' + esc(s.data) + ' · ' + esc(s.duracao) + '</strong> Transcrição automática do Google Meet, com identificação de turnos.</div></div>' +
         '<div style="max-height:340px;overflow:auto">' +
           s.linhas.map((l) =>
             '<div style="padding:9px 12px;border-radius:8px;margin-bottom:7px;background:' + (l[0] === 'Pastor' ? '#eef4ff' : '#f0fdf4') + '">' +
@@ -1747,7 +1747,7 @@
         '<div class="field"><label>' + esc(label) + '</label>' +
           '<input id="cfg-valor" type="' + tipo + '" value="' + esc(cfg[key]) + '"></div>' +
         (key === 'cores'
-          ? '<div class="info-box blue" style="margin:0"><div>🎨</div><div>Informe as três cores separadas por “·”. Exemplo: <code>#002645 · #3261AB · #95C121</code></div></div>'
+          ? '<div class="info-box blue" style="margin:0">'+icon('palette','icon-sm')+'<div>Informe as três cores separadas por “·”. Exemplo: <code>#002645 · #3261AB · #95C121</code></div></div>'
           : '') +
         '<div class="field" style="margin-bottom:0"><label>Pré-visualização</label>' +
           '<div id="cfg-preview" style="padding:12px 14px;border:1px solid var(--line);border-radius:9px;background:var(--soft);font-size:.87rem">' +
@@ -2179,7 +2179,7 @@
         title: c ? 'Editar sermão' : 'Novo sermão',
         confirmLabel: c ? 'Salvar alterações' : 'Criar e enviar para revisão',
         body:
-          '<div class="info-box blue" style="margin:0 0 16px"><div>📝</div><div><strong>Preencha a estrutura do sermão</strong> ' +
+          '<div class="info-box blue" style="margin:0 0 16px">'+icon('edit','icon-sm')+'<div><strong>Preencha a estrutura do sermão</strong> ' +
             'O painel monta automaticamente o documento formatado (introdução, exposição, aplicação e conclusão) usado na impressão em PDF.</div></div>' +
           '<div class="field"><label>Título da mensagem</label><input id="c-titulo" value="' + esc(c ? c.titulo : '') + '" placeholder="Ex: A fé que transforma montanhas"></div>' +
           '<div class="field-row">' +

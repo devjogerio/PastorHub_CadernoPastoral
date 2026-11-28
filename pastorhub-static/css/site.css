@@ -34,13 +34,16 @@ body {
 .container.narrow { max-width: 780px; }
 
 /* ---------- Ícones institucionais (SVG — estilo de referência) ---------- */
-.site-ico { display: inline-flex; align-items: center; justify-content: center; width: 1em; height: 1em; flex: 0 0 auto; }
-.site-ico.icon-sm { width: .75em; height: .75em; }
-.site-ico.icon-lg { width: 1.33em; height: 1.33em; }
-.mock-topbar .site-ico { flex: 0 0 auto; }
-.mock-nav .site-ico { display: inline-flex; align-items: center; justify-content: center; }
-.mock-nav .site-ico:first-child { color: var(--lime); }
-a:focus-visible .site-ico { outline: 2px solid var(--lime); outline-offset: 2px; border-radius: 6px; }
+/* Sistema de icones padrao (compartilhado) */
+.icon, .site-ico { display: inline-flex; align-items: center; justify-content: center; width: 1em; height: 1em; flex: 0 0 auto; vertical-align: middle; color: currentColor; }
+.icon-sm, .site-ico.icon-sm { width: .75em; height: .75em; }
+.icon-md, .site-ico.icon-md { width: 1em; height: 1em; }
+.icon-lg, .site-ico.icon-lg { width: 1.33em; height: 1.33em; }
+.icon-xl, .site-ico.icon-xl { width: 1.5em; height: 1.5em; }
+.mock-topbar .site-ico, .mock-topbar .icon { flex: 0 0 auto; }
+.mock-nav .site-ico, .mock-nav .icon { display: inline-flex; align-items: center; justify-content: center; }
+.mock-nav .site-ico:first-child, .mock-nav .icon:first-child { color: var(--lime); }
+a:focus-visible .icon, button:focus-visible .icon, a:focus-visible .site-ico, button:focus-visible .site-ico { outline: 2px solid var(--lime); outline-offset: 2px; border-radius: 6px; }
 
 /* ---------- Botões ---------- */
 .btn {

@@ -276,7 +276,7 @@
         icon: 'book-open',
         body:
           '<div class="det-top">' +
-            '<span class="det-icon" style="background:' + l.gradiente + ';color:#fff;font-size:1.5rem">' + (l.emoji || '📖') + '</span>' +
+            '<span class="det-icon" style="background:' + l.gradiente + ';color:#fff">' + icon(l.icone || 'book-open','icon-lg') + '</span>' +
             '<div><strong>' + escapeHtml(l.titulo) + '</strong><span>' + escapeHtml(l.autor) + '</span>' +
               '<div class="det-chips">' + chip(cat.nome, 'badge-lime') + chip(l.licenca, 'badge-outline') + '</div>' +
             '</div>' +

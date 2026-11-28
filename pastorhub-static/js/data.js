@@ -44,9 +44,9 @@
         { titulo: 'Culto Principal', quando: 'Amanhã, 19:00', tipo: 'Culto', local: 'Igreja', cor: 'red-border' },
       ],
       integracoes: [
-        { emoji: '🔵', nome: 'Google Calendar', status: 'Conectado', conectado: true },
-        { emoji: '🔷', nome: 'Outlook', status: 'Desconectado', conectado: false },
-        { emoji: '🍎', nome: 'Apple Calendar', status: 'Desconectado', conectado: false },
+        { icone: 'calendar', nome: 'Google Calendar', status: 'Conectado', conectado: true },
+        { icone: 'mail', nome: 'Outlook', status: 'Desconectado', conectado: false },
+        { icone: 'calendar', nome: 'Apple Calendar', status: 'Desconectado', conectado: false },
       ],
     },
 

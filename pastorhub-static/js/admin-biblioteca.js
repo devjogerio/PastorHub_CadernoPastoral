@@ -25,7 +25,7 @@
   }
 
   function infoBox(l) {
-    return '<div class="info-box blue"><div>📖</div><div><b>' + esc(l.titulo) + '</b>' +
+    return '<div class="info-box blue">'+icon('book-open','icon-sm')+'<div><b>' + esc(l.titulo) + '</b>' +
       '<div class="sub-texto">' + esc(l.autor) + ' · ' + esc(l.ano) + ' · ' + esc(l.paginas + ' páginas') + '</div>' +
       '<div class="sub-texto">Licença: ' + esc(l.licenca) + '</div></div></div>';
   }

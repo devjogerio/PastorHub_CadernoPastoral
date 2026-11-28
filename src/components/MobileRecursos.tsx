@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
 import { Button } from "./ui/button";
 import { Badge } from "./ui/badge";
-import { Sparkles, Video, BookOpen, Download, Copy, Plus, ExternalLink, ChevronRight, Calendar, Users } from "lucide-react";
+import { Sparkles, Video, BookOpen, Download, Copy, Plus, ExternalLink, ChevronRight, Calendar, Users , Lightbulb} from "lucide-react";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
 import { Textarea } from "./ui/textarea";
@@ -202,7 +202,7 @@ export function MobileRecursos() {
                   />
                 </div>
                 <div className="bg-muted/30 rounded-lg p-4 space-y-2">
-                  <p className="text-sm">💡 Dicas</p>
+                  <p className="text-sm flex items-center gap-2"><Lightbulb className="h-4 w-4" aria-hidden="true" />Dicas</p>
                   <ul className="text-xs text-muted-foreground space-y-1">
                     <li>• Seja específico no tema</li>
                     <li>• Revise e personalize o conteúdo</li>

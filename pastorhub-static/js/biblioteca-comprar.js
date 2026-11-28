@@ -53,7 +53,7 @@
   function cardHtml(l) {
     const cor = corCategoria(l.categoria);
     return '<article class="acq-card">' +
-      '<div class="acq-cover" style="background:' + esc(l.gradiente) + '" aria-hidden="true">' + esc(l.emoji) + '</div>' +
+      '<div class="acq-cover" style="background:' + esc(l.gradiente) + '" aria-hidden="true">' + icon(l.icone || 'book-open','icon-lg') + '</div>' +
       '<div class="acq-info">' +
         '<span class="acq-tag" style="background:' + esc(cor) + '22;color:' + esc(cor) + '">' + esc(nomeCategoria(l.categoria)) + '</span>' +
         '<b>' + esc(l.titulo) + '</b>' +
@@ -145,7 +145,7 @@
 
   function cabecalhoModal(l) {
     return '<header class="acq-modal-head">' +
-      '<div class="acq-modal-cover" aria-hidden="true">' + esc(l.emoji) + '</div>' +
+      '<div class="acq-modal-cover" aria-hidden="true">' + icon(l.icone || 'book-open','icon-xl') + '</div>' +
       '<div><h2 id="acq-modal-titulo">' + esc(l.titulo) + '</h2><p>' + esc(l.autor) + '</p></div>' +
       '<button class="acq-modal-close" type="button" data-acq-fechar aria-label="Fechar">×</button>' +
     '</header>';
@@ -288,7 +288,7 @@
     const pag = PAGAMENTOS.find((p) => p.id === pedido.pagamento);
     corpo.innerHTML =
       '<div class="acq-ok" role="status">' +
-        '<span class="acq-ok-ico" aria-hidden="true">✓</span>' +
+        '<span class="acq-ok-ico" aria-hidden="true">' + icon('check','icon-sm') + '</span>' +
         '<h3>Solicitação registrada</h3>' +
         '<p>' + esc(TIPOS[pedido.tipo].rotulo) + ' de <b>' + esc(l ? l.titulo : '') + '</b> via ' + esc(pag ? pag.nome : '') + '. O valor é confirmado pela equipe antes da cobrança.</p>' +
         '<span class="acq-protocolo">Protocolo ' + esc(pedido.protocolo) + '</span>' +

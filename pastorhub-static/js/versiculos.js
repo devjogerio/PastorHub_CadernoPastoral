@@ -172,13 +172,13 @@
   }
   function corpoCard(v) {
     return '<div class="vers-topo">' +
-        '<span class="vers-icone">' + (window.icon ? icon('book') : '📖') + '</span>' +
+        '<span class="vers-icone">' + (window.icon ? icon('book-open','icon-lg') : '') + '</span>' +
         '<div class="vers-tit"><b>Versículo do dia</b><small>' + escapeHtml(v.ref) + ' · ' + escapeHtml(v.versao || 'ACF') + '</small></div>' +
       '</div>' +
       '<p class="vers-texto">“' + escapeHtml(v.texto) + '”</p>' +
       '<div class="vers-acoes">' +
         '<button class="btn ghost sm" data-action="vers-copiar" data-id="' + escapeHtml(v.ref) + '" type="button">' + (window.icon ? icon('copy', 'icon-sm') : '⧉') + 'Copiar</button>' +
-        '<button class="btn ghost sm" data-action="vers-whatsapp" type="button">' + (window.icon ? icon('message', 'icon-sm') : '💬') + 'Compartilhar</button>' +
+        '<button class="btn ghost sm" data-action="vers-whatsapp" type="button">' + (window.icon ? icon('message-circle', 'icon-sm') : '') + 'Compartilhar</button>' +
       '</div>';
   }
   function pintar() {
@@ -200,7 +200,7 @@
   };
   Actions['vers-whatsapp'] = function () {
     const v = doDia();
-    const txt = '📖 *' + v.ref + '* (' + (v.versao || 'ACF') + ')\n“' + v.texto + '”\n\nEnviado pelo PastorHub';
+    const txt = '*' + v.ref + '* (' + (v.versao || 'ACF') + ')\n“' + v.texto + '”\n\nEnviado pelo PastorHub';
     window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank', 'noopener,noreferrer');
   };
 
@@ -209,7 +209,7 @@
     pintar();
     if (window.toast) {
       const cfg = config();
-      if (cfg.canais.notificacao !== false) toast('📖 Versículo do dia · ' + e.detail.ref, 'success');
+      if (cfg.canais.notificacao !== false) toast('Versículo do dia · ' + e.detail.ref, 'success');
     }
   });
 

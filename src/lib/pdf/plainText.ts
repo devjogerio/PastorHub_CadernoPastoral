@@ -37,7 +37,7 @@ ${
   // Bloco condicional para exibir informações de quando foi pregado
   sermon.status_pregado
     ? `
-✓ PREGADO
+PREGADO
 Data: ${new Date(sermon.data_pregado!).toLocaleDateString('pt-BR')}
 ${sermon.local_pregado ? `Local: ${sermon.local_pregado}` : ''}
 

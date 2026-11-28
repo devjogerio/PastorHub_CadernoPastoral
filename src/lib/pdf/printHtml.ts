@@ -194,7 +194,7 @@ export function generatePrintHTML(sermon: Sermon): string {
       sermon.status_pregado
         ? `
       <p style="color: #95C121; font-weight: bold; margin-top: 5px;">
-        ✓ Pregado em ${escapeHtml(
+        Pregado em ${escapeHtml(
           sermon.data_pregado ? new Date(sermon.data_pregado).toLocaleDateString('pt-BR') : ''
         )}
         ${sermon.local_pregado ? ` - ${escapeHtml(sermon.local_pregado)}` : ''}

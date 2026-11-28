@@ -499,7 +499,7 @@
 
     /* --- gateways --- */
     const cardsGw = gws.map((g) => {
-      const chip = (on, txt) => '<span class="gw-chip' + (on ? ' on' : '') + '">' + (on ? '✓ ' : '· ') + txt + '</span>';
+      const chip = (on, txt) => '<span class="gw-chip' + (on ? ' on' : '') + '">' + (on ? icon('check','icon-sm') + ' ' : '· ') + txt + '</span>';
       return '<div class="gw-card' + (g.ativo && gwPronto(g) ? ' ativo' : '') + '">' +
         '<div class="gw-topo"><span class="gw-logo" style="background:' + g.cor + '">' + esc(g.sigla) + '</span>' +
           '<div class="gw-nome"><b>' + esc(g.nome) + '</b><small>' + (g.modo === 'producao' ? 'Produção' : 'Sandbox') + '</small></div>' +
@@ -584,7 +584,7 @@
           '<span class="tag ' + (excedeu ? 'tag-red' : usados >= limiteAssentos * 0.8 ? 'tag-amber' : 'tag-green') + '">' + usados + '/' + limiteAssentos + ' assentos</span></div>' +
         '<div class="bar-track" style="margin-top:6px"><div class="bar-fill" style="width:' + pct + '%;background:' + (excedeu ? '#d4183d' : '#3261AB') + '"></div></div>' +
         '<div style="font-size:.76rem;color:var(--muted);margin-top:5px">' +
-          (excedeu ? '⚠ Limite atingido — upgrade de plano ou liberação de vaga necessário.' :
+          (excedeu ? icon('alert','icon-sm') + ' Limite atingido — upgrade de plano ou liberação de vaga necessário.' :
             'Pastores: ' + porIgreja[ig].map((u) => esc(u.nome)).join(' · ')) + '</div>' +
       '</div>';
     }).join('') || '<p style="color:var(--muted);font-size:.85rem">Nenhuma igreja no plano Igreja ainda.</p>';
@@ -611,7 +611,7 @@
 
       panel('Faturamento recorrente',
         '<div class="fat-cards">' + fatCards + '</div>' + fatForm +
-        '<div class="info-box blue" style="margin-top:14px"><div>🔄</div><div><b>Como funciona:</b> no dia do vencimento o motor abre a fatura do ciclo automaticamente. Se não houver pagamento em ' + fat.toleranciaDias + ' dias, o acesso do usuário é <b>bloqueado</b> no app até a regularização da pendência.</div></div>',
+        '<div class="info-box blue" style="margin-top:14px">'+icon('refresh-cw','icon-sm')+'<div><b>Como funciona:</b> no dia do vencimento o motor abre a fatura do ciclo automaticamente. Se não houver pagamento em ' + fat.toleranciaDias + ' dias, o acesso do usuário é <b>bloqueado</b> no app até a regularização da pendência.</div></div>',
         { sub: 'Ciclo automático de cobrança, lembretes e bloqueio por pendência' }) +
 
       panel('Gateways de pagamento',
@@ -759,8 +759,8 @@
               '<label style="margin:0">Habilitar Pix recorrente (cobrança automática)</label>' +
               '<input type="checkbox" id="gw-pixrec"' + (g.pixRecorrente ? ' checked' : '') + ' style="width:auto">' +
             '</div>'
-          : '<div class="info-box" style="margin:0"><div>ℹ️</div><div>Este gateway não suporta Pix recorrente. Use cartão ou boleto para a recorrência.</div></div>') +
-        '<div class="info-box blue" style="margin:10px 0 0"><div>🔐</div><div>As credenciais ficam salvas apenas neste navegador (localStorage). Em produção, use variáveis de ambiente no backend.</div></div>',
+          : '<div class="info-box" style="margin:0">'+icon('info','icon-sm')+'<div>Este gateway não suporta Pix recorrente. Use cartão ou boleto para a recorrência.</div></div>') +
+        '<div class="info-box blue" style="margin:10px 0 0">'+icon('shield','icon-sm')+'<div>As credenciais ficam salvas apenas neste navegador (localStorage). Em produção, use variáveis de ambiente no backend.</div></div>',
       onSave(root) {
         g.modo = root.querySelector('#gw-modo').value;
         g.webhook = root.querySelector('#gw-webhook').value.trim();
@@ -824,7 +824,7 @@
           '<label style="margin:0">Cobrança recorrente automática (assinatura via Pix)</label>' +
           '<input type="checkbox" id="px-auto"' + (p.cobrancaAuto ? ' checked' : '') + ' style="width:auto">' +
         '</div>' +
-        '<div class="info-box lime" style="margin:10px 0 0"><div>💡</div><div>Com a cobrança automática ativa, o Pix é gerado a cada ciclo no dia do vencimento e o QR Code é exibido no app do usuário. Sem ela, o usuário paga manualmente e envia o comprovante.</div></div>',
+        '<div class="info-box lime" style="margin:10px 0 0">'+icon('lightbulb','icon-sm')+'<div>Com a cobrança automática ativa, o Pix é gerado a cada ciclo no dia do vencimento e o QR Code é exibido no app do usuário. Sem ela, o usuário paga manualmente e envia o comprovante.</div></div>',
       onSave(root) {
         p.chave = root.querySelector('#px-chave').value.trim();
         p.nome = root.querySelector('#px-nome').value.trim() || 'PastorHub';
@@ -873,7 +873,7 @@
           '<div class="field"><label>Gateway</label><select id="s-gw">' +
             gws.map((g) => '<option value="' + esc(g.nome) + '"' + (a.gateway === g.nome ? ' selected' : '') + '>' + esc(g.nome) + '</option>').join('') + '</select></div>' +
         '</div>' +
-        '<div class="info-box blue" style="margin:0"><div>ℹ️</div><div>A mudança vale a partir do próximo ciclo. Com faturamento recorrente ativo, a cobrança é gerada automaticamente no dia do vencimento.</div></div>',
+        '<div class="info-box blue" style="margin:0">'+icon('info','icon-sm')+'<div>A mudança vale a partir do próximo ciclo. Com faturamento recorrente ativo, a cobrança é gerada automaticamente no dia do vencimento.</div></div>',
       onSave(root) {
         const novoNome = root.querySelector('#s-plano').value;
         const p = planoPorNome(novoNome);
@@ -927,7 +927,7 @@
       title: 'Faturas · ' + u.nome,
       confirmLabel: 'Fechar',
       body:
-        '<div class="info-box lime" style="margin:0 0 14px"><div>📋</div><div>' + esc(a.plano) + ' · ciclo ' + esc(a.ciclo) + ' · recorrente dia ' + (a.vencimento || 5) + ' · ' + esc(a.metodo) + (a.gateway ? ' · ' + esc(a.gateway) : '') + ' · desde ' + esc(a.desde) + '</div></div>' +
+        '<div class="info-box lime" style="margin:0 0 14px">'+icon('file-text','icon-sm')+'<div>' + esc(a.plano) + ' · ciclo ' + esc(a.ciclo) + ' · recorrente dia ' + (a.vencimento || 5) + ' · ' + esc(a.metodo) + (a.gateway ? ' · ' + esc(a.gateway) : '') + ' · desde ' + esc(a.desde) + '</div></div>' +
         '<div class="table-wrap"><table class="data"><thead><tr><th>Data</th><th>Valor</th><th>Método</th><th>Status</th></tr></thead><tbody>' +
         (linhas || '<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:24px">Nenhuma fatura ainda</td></tr>') +
         '</tbody></table></div>',
@@ -963,7 +963,7 @@
       title: 'Regularizar pagamento · ' + u.nome,
       confirmLabel: 'Confirmar regularização',
       body:
-        '<div class="info-box ' + (a.statusCobranca === 'Bloqueada' ? 'red' : 'amber') + '" style="margin:0 0 14px"><div>⚠️</div><div>' +
+        '<div class="info-box ' + (a.statusCobranca === 'Bloqueada' ? 'red' : 'amber') + '" style="margin:0 0 14px">'+icon('alert','icon-sm')+'<div>' +
           (a.statusCobranca === 'Bloqueada' ? 'Conta <b>bloqueada</b> desde ' + esc(a.bloqueadaEm || '—') + '.' : 'Fatura em aberto desde ' + esc(a.pendenteDesde || a.proxima) + '.') +
           ' Pendência de <b>' + formatar(valorPend) + '</b>' + (a.pendencia && a.pendencia.motivo ? ' — ' + esc(a.pendencia.motivo) : '') + '.</div></div>' +
         '<div class="field-row">' +
@@ -975,7 +975,7 @@
           '<label style="margin:0">Avançar próxima cobrança para o dia ' + (a.vencimento || 5) + '</label>' +
           '<input type="checkbox" id="r-avancar" checked style="width:auto">' +
         '</div>' +
-        '<div class="info-box lime" style="margin:10px 0 0"><div>✅</div><div>Ao confirmar, as faturas em aberto são marcadas como pagas, o bloqueio é removido e o acesso no app é liberado imediatamente.</div></div>',
+        '<div class="info-box lime" style="margin:10px 0 0">'+icon('check-circle','icon-sm')+'<div>Ao confirmar, as faturas em aberto são marcadas como pagas, o bloqueio é removido e o acesso no app é liberado imediatamente.</div></div>',
       onSave(root) {
         const a2 = lerAssinaturas();
         const a2x = a2[u.email];

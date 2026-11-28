@@ -104,7 +104,7 @@
       desc: 'Tele-aconselhamento com IA via Google Meet',
       icon: 'video',
       body:
-        '<div class="info-box blue"><div>🩺</div><div><strong>Aconselhamento Digital com IA</strong> Durante a chamada o app transcreve o áudio em tempo real, analisa o tom emocional e gera ao final um <strong>relatório confidencial</strong> exclusivo do pastor — base do histórico de cuidado.</div></div>' +
+        '<div class="info-box blue">'+icon('stethoscope','icon-sm')+'<div><strong>Aconselhamento Digital com IA</strong> Durante a chamada o app transcreve o áudio em tempo real, analisa o tom emocional e gera ao final um <strong>relatório confidencial</strong> exclusivo do pastor — base do histórico de cuidado.</div></div>' +
         '<div class="field"><label>Nome do membro</label><input id="cs-nome" type="text" placeholder="Ex: Maria Silva"></div>' +
         '<div class="field-row">' +
           '<div class="field"><label>Data</label><input id="cs-data" type="date" value="' + new Date().toISOString().substring(0, 10) + '"></div>' +
@@ -145,7 +145,7 @@
           '<div class="live-head"><span class="live-dot"></span><strong>Transcrição em tempo real</strong><span class="live-timer" id="live-timer">00:00</span></div>' +
           '<div class="live-body" id="live-body"><p class="live-empty">Aguardando o início do encontro…</p></div>' +
         '</div>' +
-        '<div class="info-box lime" style="margin-top:.8rem"><div>🧠</div><div><strong>Análise de sentimentos (IA)</strong> O app identifica o tom emocional geral, os momentos de maior intensidade e as angústias que exigem acompanhamento contínuo.</div></div>' +
+        '<div class="info-box lime" style="margin-top:.8rem">'+icon('brain','icon-sm')+'<div><strong>Análise de sentimentos (IA)</strong> O app identifica o tom emocional geral, os momentos de maior intensidade e as angústias que exigem acompanhamento contínuo.</div></div>' +
         '<div id="live-analise"></div>',
       footer:
         '<button class="btn outline" data-action="encerrar-sessao" type="button">Encerrar</button>' +

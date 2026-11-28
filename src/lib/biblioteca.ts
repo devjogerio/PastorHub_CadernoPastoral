@@ -20,7 +20,8 @@ export interface LivroBiblioteca {
   categoria: string;
   paginas: number;
   licenca: string;
-  emoji: string;
+  icone: string;
+  emoji?: string;
   gradiente: string;
   descricao: string;
   destaques: string[];
@@ -56,7 +57,7 @@ export const LIVROS: LivroBiblioteca[] = [
     categoria: 'patristica',
     paginas: 400,
     licenca: 'Domínio público',
-    emoji: '📜',
+    icone: 'file-text',
     gradiente: 'linear-gradient(140deg, #001a2f, #3261AB)',
     descricao:
       'A obra fundadora da autobiografia cristã: a jornada de Agostinho da busca intelectual ao encontro com Deus.',
@@ -74,7 +75,7 @@ export const LIVROS: LivroBiblioteca[] = [
     categoria: 'patristica',
     paginas: 1100,
     licenca: 'Domínio público',
-    emoji: '🏛️',
+    icone: 'landmark',
     gradiente: 'linear-gradient(140deg, #001a2f, #0b7285)',
     descricao:
       'A primeira grande teologia da história: a tensão entre a cidade terrena e a cidade de Deus.',
@@ -92,7 +93,7 @@ export const LIVROS: LivroBiblioteca[] = [
     categoria: 'devocional',
     paginas: 180,
     licenca: 'Domínio público',
-    emoji: '✝️',
+    icone: 'cross',
     gradiente: 'linear-gradient(140deg, #14532d, #95C121)',
     descricao:
       'Um dos livros mais lidos da história cristã: simplicidade, humildade e vida interior.',
@@ -110,7 +111,7 @@ export const LIVROS: LivroBiblioteca[] = [
     categoria: 'devocional',
     paginas: 220,
     licenca: 'Domínio público',
-    emoji: '🛤️',
+    icone: 'route',
     gradiente: 'linear-gradient(140deg, #7c2d12, #f59e0b)',
     descricao:
       'A alegoria da jornada cristã, escrita na prisão: fé, provações e perseverança até a Cidade Celestial.',
@@ -128,7 +129,7 @@ export const LIVROS: LivroBiblioteca[] = [
     categoria: 'devocional',
     paginas: 160,
     licenca: 'Domínio público',
-    emoji: '🌿',
+    icone: 'leaf',
     gradiente: 'linear-gradient(140deg, #134e4a, #10b981)',
     descricao:
       'A autobiografia espiritual de Bunyan: da culpa ao consolo da graça.',
@@ -146,7 +147,7 @@ export const LIVROS: LivroBiblioteca[] = [
     categoria: 'pastoral',
     paginas: 320,
     licenca: 'Domínio público',
-    emoji: '🕯️',
+    icone: 'flame',
     gradiente: 'linear-gradient(140deg, #78350f, #b45309)',
     descricao:
       'O manual clássico do ministério pastoral: cuidado das almas, pregação e vida de oração.',
@@ -164,7 +165,7 @@ export const LIVROS: LivroBiblioteca[] = [
     categoria: 'sistematica',
     paginas: 480,
     licenca: 'Domínio público',
-    emoji: '📚',
+    icone: 'library',
     gradiente: 'linear-gradient(140deg, #001a2f, #1d4ed8)',
     descricao:
       'A sistematização da fé reformada: doutrina, igreja e vida cristã em uma obra monumental.',
@@ -182,7 +183,7 @@ export const LIVROS: LivroBiblioteca[] = [
     categoria: 'sistematica',
     paginas: 560,
     licenca: 'Domínio público',
-    emoji: '⚖️',
+    icone: 'scale',
     gradiente: 'linear-gradient(140deg, #1e1b4b, #6d28d9)',
     descricao:
       'A catedral do pensamento medieval: fé e razão em diálogo rigoroso.',
@@ -200,7 +201,7 @@ export const LIVROS: LivroBiblioteca[] = [
     categoria: 'historia',
     paginas: 240,
     licenca: 'Domínio público',
-    emoji: '🕊️',
+    icone: 'bird',
     gradiente: 'linear-gradient(140deg, #0c4a6e, #0891b2)',
     descricao:
       'A apologia cristã mais brilhante da modernidade: o coração, a razão e o sentido da vida.',
@@ -218,7 +219,7 @@ export const LIVROS: LivroBiblioteca[] = [
     categoria: 'historia',
     paginas: 380,
     licenca: 'Domínio público',
-    emoji: '🔥',
+    icone: 'flame',
     gradiente: 'linear-gradient(140deg, #7f1d1d, #d4183d)',
     descricao:
       'A memória dos que deram a vida pela fé: história, coragem e fidelidade.',
@@ -236,7 +237,7 @@ export const LIVROS: LivroBiblioteca[] = [
     categoria: 'devocional',
     paginas: 96,
     licenca: 'Domínio público',
-    emoji: '🌅',
+    icone: 'sunrise',
     gradiente: 'linear-gradient(140deg, #0f766e, #14b8a6)',
     descricao:
       'Cartas e conversas sobre viver na presença de Deus em meio às tarefas comuns.',
@@ -254,7 +255,7 @@ export const LIVROS: LivroBiblioteca[] = [
     categoria: 'homiletica',
     paginas: 300,
     licenca: 'Domínio público',
-    emoji: '🎙️',
+    icone: 'mic',
     gradiente: 'linear-gradient(140deg, #001a2f, #95C121)',
     descricao:
       'O príncipe dos pregadores: estrutura, imaginação e unção em sermões que marcaram época.',
@@ -405,7 +406,7 @@ function normalizarLivro(
     paginas: Number(livro.paginas) || 0,
     categoria: categoriaId,
     licenca: String(livro.licenca || 'Licença não especificada'),
-    emoji: String(livro.emoji || '📖'),
+    icone: String(livro.icone || livro.emoji || 'book-open'),
     gradiente: String(
       livro.gradiente || 'linear-gradient(140deg, #7a7f9b, #b2b7c5)',
     ),

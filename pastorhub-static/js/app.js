@@ -445,7 +445,7 @@
         '<div class="field"><label>Duração</label><select><option value="" disabled selected>Selecione</option><option>30 minutos</option><option>45 minutos</option><option>60 minutos</option></select></div>' +
         '<div class="field"><label>Público</label><select><option value="" disabled selected>Selecione</option><option>Geral</option><option>Jovens</option><option>Adultos</option><option>Idosos</option></select></div>' +
         '<div class="field"><label>Observações</label><textarea rows="3" placeholder="Ex: Incluir exemplos práticos..."></textarea></div>' +
-        '<div class="info-box lime"><div>💡</div><div><strong>Dicas</strong><ul><li>Seja específico no tema</li><li>Revise e personalize o conteúdo</li><li>Adapte ao seu contexto</li></ul></div></div>',
+        '<div class="info-box lime">'+icon('lightbulb','icon-sm')+'<div><strong>Dicas</strong><ul><li>Seja específico no tema</li><li>Revise e personalize o conteúdo</li><li>Adapte ao seu contexto</li></ul></div></div>',
       footer: '<button class="btn primary block" data-action="salvar-palestra" type="button">' + icon('sparkles', 'icon-sm') + 'Gerar Palestra</button>',
     });
   };
@@ -649,7 +649,7 @@
     });
     const paguei = ov.querySelector('[data-bloq="paguei"]');
     if (paguei) paguei.addEventListener('click', () => {
-      paguei.innerHTML = icon('check') + 'Comprovante enviado ✓';
+      paguei.innerHTML = icon('check') + 'Comprovante enviado';
       paguei.disabled = true;
       toast('Comprovante enviado! O acesso será liberado após a confirmação do pagamento.', 'success');
     });
