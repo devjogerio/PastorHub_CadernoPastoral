@@ -61,8 +61,10 @@
     const stroke = isRaw ? 'none' : 'stroke="currentColor"';
     const strokeWidth = isRaw ? '0' : '2';
     const classes = 'site-ico' + (cls ? ' ' + cls : '');
+    const sizeKey = cls ? String(cls).split(/\s+/).find((k) => /^icon-(sm|md|lg)$/.test(k)) : '';
+    const size = SIZES[sizeKey] || SIZES.md;
     return (
-      '<svg class="' + classes + '" viewBox="0 0 24 24" width="' + SIZES.md + '" height="' + SIZES.md + '" ' +
+      '<svg class="' + classes + '" viewBox="0 0 24 24" width="' + size + '" height="' + size + '" ' +
       fill + ' ' + stroke + ' stroke-width="' + strokeWidth + '" stroke-linecap="round" stroke-linejoin="round" ' +
       'aria-hidden="true" focusable="false" role="img">' + inner + '</svg>'
     );

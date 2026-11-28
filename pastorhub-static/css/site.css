@@ -35,6 +35,8 @@ body {
 
 /* ---------- Ícones institucionais (SVG — estilo de referência) ---------- */
 .site-ico { display: inline-flex; align-items: center; justify-content: center; width: 1em; height: 1em; flex: 0 0 auto; }
+.site-ico.icon-sm { width: .75em; height: .75em; }
+.site-ico.icon-lg { width: 1.33em; height: 1.33em; }
 .mock-topbar .site-ico { flex: 0 0 auto; }
 .mock-nav .site-ico { display: inline-flex; align-items: center; justify-content: center; }
 .mock-nav .site-ico:first-child { color: var(--lime); }
