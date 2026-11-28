@@ -529,43 +529,6 @@ export const INVESTIDOR = {
     ],
     "logicaTranches": "Os R$ 15.000 iniciais destravam hoje os gargalos (servidor de aplicação, IA em produção com reconhecimento de texto e busca inteligente, lançamento). Os R$ 35.000 subsequentes financiam o motor de vendas — sem diluição desnecessária precoce do fundador."
   },
-  "roadmap": [
-    {
-      "versao": "v1.0 — MVP atual",
-      "prazo": "Concluído",
-      "status": "done",
-      "entregas": [
-        "Interface de 5 módulos",
-        "IA de sermões",
-        "Offline-first",
-        "PDF/TXT",
-        "Histórico de pregações"
-      ]
-    },
-    {
-      "versao": "v1.5",
-      "prazo": "3–6 meses (Parcela 1)",
-      "status": "wip",
-      "entregas": [
-        "Migração para tecnologia de ponta",
-        "IA em produção contínua",
-        "Temas claro/escuro",
-        "Aplicativo instalável"
-      ]
-    },
-    {
-      "versao": "v2.0",
-      "prazo": "6–12 meses (Parcela 2)",
-      "status": "next",
-      "entregas": [
-        "Aconselhamento Meet AI (transcrição + análise de sentimentos)",
-        "Bot de agenda via API WhatsApp",
-        "Compartilhamento entre pastores",
-        "Base de conhecimento com reconhecimento de texto",
-        "Assistente de estudo no app"
-      ]
-    }
-  ],
   "equipe": [
     {
       "perfil": "Fundador técnico",

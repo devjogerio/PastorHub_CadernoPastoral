@@ -139,18 +139,6 @@
     '<div class="setting-row"><div><b>' + esc(c.cond) + '</b><span>' + esc(c.termo) + '</span></div></div>').join('');
   $('#logica-tranches').textContent = INV.financeiro.logicaTranches;
 
-  /* ---------- 11. Roadmap ---------- */
-  const statusMap = { done: { rot: 'Concluído', cor: 'green' }, wip: { rot: 'Em andamento', cor: 'amber' }, next: { rot: 'Planejado', cor: 'blue' } };
-  $('#roadmap-timeline').innerHTML = INV.roadmap.map((r) => {
-    const st = statusMap[r.status];
-    return '<div class="tl-item tl-' + r.status + '">' +
-      '<span class="tl-dot"></span>' +
-      '<div class="tl-card">' +
-        '<div class="tl-head"><b>' + esc(r.versao) + '</b><span class="tag tag-' + st.cor + '">' + esc(r.prazo) + '</span></div>' +
-        '<ul>' + r.entregas.map((e) => '<li>' + esc(e) + '</li>').join('') + '</ul>' +
-      '</div></div>';
-  }).join('');
-
   /* ---------- 12. Equipe e riscos ---------- */
   $('#equipe-tbody').innerHTML = INV.equipe.map((e) =>
     '<tr><td><b>' + esc(e.perfil) + '</b></td><td>' + esc(e.papel) + '</td><td>' + esc(e.status) + '</td></tr>').join('');
@@ -194,7 +182,7 @@
   if (ctaContato) ctaContato.textContent = INV.produto.contato;
 
   /* ---------- Reveal ---------- */
-  const revealables = document.querySelectorAll('.feature, .step, .plan, .version-card, .int-card, .testimonials blockquote, .market-card, .tam-card, .gtm-card, .doc-card, .passo, .problem-card, .tl-card');
+  const revealables = document.querySelectorAll('.feature, .step, .plan, .version-card, .int-card, .testimonials blockquote, .market-card, .tam-card, .gtm-card, .doc-card, .passo, .problem-card');
   if ('IntersectionObserver' in window) {
     const io = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {

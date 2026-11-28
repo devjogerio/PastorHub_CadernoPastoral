@@ -292,14 +292,14 @@ export function SitePage() {
       </section>
 
       {/* ===== Problema ===== */}
-      <Section id="problema" title="Uma dor semanal de centenas de milhares de profissionais" subtitle="Pastores pregam de 1 a 3 vezes por semana. Cada sermão exige de 8 a 15 horas de preparação — somado aos papéis de dirigente, conselheiro, visitador e gestor de pessoas, sem nenhum software feito para ele." classe="alt">
+      <Section id="problema" title="Uma dor semanal de centenas de milhares de pastores" subtitle="Pastores pregam de 1 a 3 vezes por semana. Cada sermão exige de 8 a 15 horas de preparação — somado aos papéis de dirigente, conselheiro, visitador e gestor de pessoas, sem nenhum software feito para ele." classe="alt">
         <div className="problem-grid">
-          <article className="problem-card problem-highlight">
+          <article className="problem-card">
             <span className="p-num">8–15h</span>
             <h3>de preparação por sermão</h3>
             <p>Estudo do texto bíblico, construção do esboço, referências cruzadas e aplicação prática — no caminho tradicional.</p>
           </article>
-          <article className="problem-card problem-highlight">
+          <article className="problem-card">
             <span className="p-num">1–3×</span>
             <h3>sermões por semana</h3>
             <p>Muitos pastores pregam em mais de um culto, com agenda de atendimentos e visitação no mesmo dia.</p>
@@ -598,53 +598,6 @@ export function SitePage() {
               Os R$ 15.000 iniciais destravam hoje os gargalos (servidor de aplicação, IA em produção com reconhecimento de texto e busca inteligente, lançamento). Os R$ 35.000 subsequentes financiam o motor de vendas — sem diluição desnecessária precoce do fundador.
             </p>
           </div>
-        </div>
-      </Section>
-
-      {/* ===== Roadmap ===== */}
-      <Section id="roadmap" title="Do MVP ao v2.0: construindo o único player nacional" classe="alt">
-        <div className="timeline">
-          <article className="timeline-item done">
-            <span className="tl-num">1</span>
-            <div>
-              <h3>v1.0 — MVP atual</h3>
-              <p className="tl-date">Concluído</p>
-              <ul>
-                <li>Interface de 5 módulos</li>
-                <li>IA de sermões</li>
-                <li>Offline-first</li>
-                <li>PDF/TXT</li>
-                <li>Histórico de pregações</li>
-              </ul>
-            </div>
-          </article>
-          <article className="timeline-item">
-            <span className="tl-num">2</span>
-            <div>
-              <h3>v1.5 — Parcela 1</h3>
-              <p className="tl-date">3–6 meses</p>
-              <ul>
-                <li>Migração para tecnologia de ponta</li>
-                <li>IA em produção contínua</li>
-                <li>Temas claro/escuro</li>
-                <li>Aplicativo instalável</li>
-              </ul>
-            </div>
-          </article>
-          <article className="timeline-item next">
-            <span className="tl-num">3</span>
-            <div>
-              <h3>v2.0 — Parcela 2</h3>
-              <p className="tl-date">6–12 meses</p>
-              <ul>
-                <li>Aconselhamento Meet AI (transcrição + análise de sentimentos)</li>
-                <li>Bot de agenda via API WhatsApp</li>
-                <li>Compartilhamento entre pastores</li>
-                <li>Base de conhecimento com reconhecimento de texto</li>
-                <li>Assistente de estudo no app</li>
-              </ul>
-            </div>
-          </article>
         </div>
       </Section>
 
