@@ -629,7 +629,6 @@ body {
   .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
   .data-table { font-size: .85rem; }
   .data-table th, .data-table td { padding: 10px 12px; }
-}
   .hero-visual { margin-top: 20px; }
   .features-grid { grid-template-columns: 1fr !important; }
   .plans-grid { grid-template-columns: 1fr !important; }

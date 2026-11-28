@@ -64,7 +64,7 @@ A CSP do projeto bloqueia scripts inline, por isso o shell **não** pode ser def
 
 A raiz publicada (`/`) abre o site institucional: `js/home-redirect.js` redireciona para `site.html` somente quando o caminho termina em `/`. Abrir `index.html` diretamente carrega a versão mobile do app.
 
-O atalho `pastor.html` (usado pelos botões "Abrir o app") escolhe a versão pela largura da tela via `js/pastor-redirect.js`: `>= 1024px` desktop, `>= 768px` tablet, abaixo disso mobile.
+O atalho `pastor.html` escolhe a versão pela largura da tela via `js/pastor-redirect.js`: `>= 1024px` desktop, `>= 768px` tablet, abaixo disso mobile.
 
 ## 🧑 Usuário logado (perfil completo)
 
