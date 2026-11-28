@@ -105,13 +105,15 @@ Conventional Commits nos commits enviados.
 
 ## 🌐 Demonstração via GitHub Pages
 
-**Publicação ativa** — fonte: branch `main`, pasta raiz. A raiz redireciona para o app
-estático e qualquer push na `main` reconstrói o site automaticamente.
+**Publicação ativa** — o workflow [pages.yml](.github/workflows/pages.yml) publica o
+conteúdo de `pastorhub-static/` na raiz do domínio. Um push na `main` que altere essa
+pasta reconstrói o site automaticamente.
 
-- https://devjogerio.github.io/PastorHub_CadernoPastoral/
+- Vitrine: https://devjogerio.github.io/PastorHub_CadernoPastoral/
+- App mobile: https://devjogerio.github.io/PastorHub_CadernoPastoral/index.html
+- Site institucional: https://devjogerio.github.io/PastorHub_CadernoPastoral/site.html
 
-O workflow [pages.yml](.github/workflows/pages.yml) é a alternativa pela fonte *GitHub
-Actions* (requer conta sem pendência de cobrança) e publica direto em `pastorhub-static/`.
+O caminho `/pastorhub-static/` não é publicado e retorna 404.
 
 A publicação é uma demonstração local-first: os dados ficam no navegador; não substitui backend,
 autenticação multiusuário, processamento real de pagamentos ou armazenamento seguro de segredos.

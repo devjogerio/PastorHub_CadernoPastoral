@@ -7,14 +7,22 @@ Supabase ou qualquer build. Inclui o **app em 3 shells**, o **site institucional
 ## ⚠️ Modo demonstração
 
 Esta versão é uma **vitrine pública de demonstração**, publicada no GitHub Pages para testes.
-Ela usa dados fictícios, autenticação simulada (inclusive os botões de acesso rápido do painel) e
-persistência local no navegador (`localStorage`). Não há servidor, banco real, cobrança ou envio de
-e-mails. **Não insira informações reais ou sensíveis** — qualquer pessoa com acesso à página
-consegue ver e alterar os dados de demonstração.
+Ela usa dados fictícios, autenticação Supabase opcional (quando `js/config.js` é preenchido) e
+persistência local no navegador (`localStorage`). Sem configuração, há um botão explícito de
+entrada na demonstração, com papel administrativo apenas rotulado na interface. **Não insira
+informações reais ou sensíveis** — no modo demonstração qualquer visitante pode ver e alterar
+os dados exibidos.
 
 O aviso "Modo demonstração" aparece fixo no topo de `index.html`, `tablet.html`, `desktop.html`,
 `site.html` e `admin.html` (script `js/demo.js`, dispensável por sessão). Para reexibi-lo após
 ocultar, feche a aba ou limpe o `sessionStorage`.
+
+## 🌐 Publicação
+
+O GitHub Pages publica o conteúdo desta pasta na raiz do domínio:
+https://devjogerio.github.io/PastorHub_CadernoPastoral/
+
+O caminho `/pastorhub-static/` não existe no site publicado (retorna 404).
 
 ## 🚀 Como usar
 

@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>PastorHub — Análise Detalhada do Projeto (28/11/2026)</title>
+<style>
+  @page { size: A4; margin: 17mm 16mm 18mm 16mm; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 10.2pt; line-height: 1.48; color: #1c2833; }
+  h1, h2, h3, h4 { color: #002645; margin: 0 0 6pt; line-height: 1.25; }
+  h1 { font-size: 21pt; letter-spacing: -.3pt; }
+  h2 { font-size: 14.5pt; margin-top: 18pt; border-bottom: 2px solid #95C121; padding-bottom: 4pt; }
+  h3 { font-size: 11.4pt; margin-top: 13pt; }
+  h4 { font-size: 10.2pt; margin-top: 10pt; text-transform: uppercase; letter-spacing: .4pt; color: #3261AB; }
+  p { margin: 0 0 7pt; text-align: justify; }
+  ul, ol { margin: 0 0 8pt; padding-left: 16pt; }
+  li { margin-bottom: 3pt; }
+  code { font-family: "SFMono-Regular", Consolas, monospace; font-size: 8.6pt; background: #eef3f8; padding: 0 2pt; border-radius: 2pt; color: #16324f; }
+  strong { color: #002645; }
+  table { width: 100%; border-collapse: collapse; margin: 7pt 0 11pt; font-size: 8.7pt; }
+  th { background: #002645; color: #fff; text-align: left; padding: 5pt 6pt; font-weight: 600; }
+  td { padding: 4pt 6pt; border-bottom: 1px solid #dbe3ec; vertical-align: top; }
+  tr:nth-child(even) td { background: #f6f9fc; }
+  thead { display: table-header-group; }
+  tr, td, th { break-inside: avoid; }
+  .muted { color: #64748b; }
+  .small { font-size: 8.6pt; }
+  .page-break { break-before: page; }
+  .avoid { break-inside: avoid; }
+  .cover { height: 243mm; background: #002645; color: #fff; margin: -17mm -16mm 0; padding: 26mm 20mm 16mm; }
+  .cover .kicker { color: #95C121; font-size: 10pt; font-weight: 700; letter-spacing: 2.2pt; text-transform: uppercase; }
+  .cover h1 { color: #fff; font-size: 32pt; margin-top: 26mm; line-height: 1.1; }
+  .cover .sub { color: #c8d9e8; font-size: 14pt; margin-top: 8mm; }
+  .cover .rule { width: 46mm; height: 4pt; background: #95C121; margin: 12mm 0; }
+  .cover .meta { margin-top: 22mm; font-size: 10pt; line-height: 1.9; color: #dce8f2; }
+  .cover .meta b { color: #95C121; display: inline-block; width: 38mm; }
+  .cover .foot { position: absolute; bottom: 18mm; color: #8fa9c0; font-size: 8.5pt; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7pt; margin: 10pt 0 14pt; }
+  .kpi { border: 1px solid #dbe3ec; border-top: 3px solid #95C121; padding: 7pt; text-align: center; }
+  .kpi .n { font-size: 17pt; font-weight: 700; color: #002645; line-height: 1.1; }
+  .kpi .l { font-size: 7.8pt; color: #64748b; text-transform: uppercase; letter-spacing: .3pt; }
+  .callout { border-left: 4px solid #3261AB; background: #f1f6fb; padding: 8pt 10pt; margin: 9pt 0; }
+  .callout.warn { border-left-color: #d4183d; background: #fdf1f3; }
+  .callout.ok { border-left-color: #95C121; background: #f6faee; }
+  .severity { font-size: 7.6pt; font-weight: 700; padding: 1.5pt 4pt; border-radius: 3pt; white-space: nowrap; }
+  .s-crit { background: #d4183d; color: #fff; }
+  .s-high { background: #f59e0b; color: #3d2600; }
+  .s-med { background: #3261AB; color: #fff; }
+  .s-low { background: #e5eaf0; color: #334155; }
+  .finding { border: 1px solid #dbe3ec; border-left: 4px solid #002645; padding: 7pt 9pt; margin: 8pt 0; break-inside: avoid; }
+  .finding .title { font-weight: 700; color: #002645; }
+  .finding .ev { font-size: 8.2pt; color: #64748b; margin-top: 3pt; }
+  .footer { position: fixed; bottom: -12mm; left: 16mm; right: 16mm; border-top: 1px solid #dbe3ec; padding-top: 3pt; font-size: 7.6pt; color: #8293a4; display: flex; justify-content: space-between; }
+  .footer::after { content: counter(page); font-weight: 700; color: #002645; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div class="kicker">Diagnóstico técnico independente</div>
+  <h1>PastorHub<br>Caderno Pastoral</h1>
+  <div class="sub">Análise detalhada do projeto — arquitetura, qualidade, segurança e evolução</div>
+  <div class="rule"></div>
+  <div class="meta">
+    <div><b>Versão</b> 1.1 — 28 de novembro de 2026</div>
+    <div><b>Repositório</b> PastorApp-main (GitHub: PastorHub_CadernoPastoral)</div>
+    <div><b>Revisão</b> branch <code>main</code>, commit <code>4a8fe3e</code></div>
+    <div><b>Idioma</b> Português brasileiro (pt-BR)</div>
+    <div><b>Público</b> Equipe de produto, engenharia e gestão</div>
+    <div><b>Classificação</b> Uso interno — vitrine pública</div>
+  </div>
+  <div class="foot">Documento gerado a partir de inspeção estática do código e validações locais. Nenhum arquivo de aplicação foi alterado.</div>
+</section>
+
+<div class="page-break"></div>
+<h2 id="sumario">1. Sumário executivo</h2>
+
+<p>O PastorHub é um ecossistema de gestão pastoral mantido em <strong>duas implementações completas e paralelas</strong>: a versão estática (HTML/CSS/JavaScript puro), que é o produto efetivamente publicado no GitHub Pages, e a versão React/TypeScript (Vite, Tailwind 4, Radix/shadcn, Capacitor), base do PWA e do APK. Ambas cobrem os mesmos domínios de negócio — caderno de sermões, agenda, atendimentos, biblioteca, IA/RAG, versículos, planos, site institucional e painel administrativo.</p>
+
+<p>O repositório passou recentemente por um ciclo intenso de endurecimento: 19 commits adicionados após a revisão anterior trouxeram DOMPurify, CSP sem <code>unsafe-inline/unsafe-eval</code>, CORS restrito e rate limit na Edge Function, criptografia em repouso no React, papel administrativo lido de <code>profiles</code>, <code>allowBackup=false</code> no Android e um novo módulo de busca no painel. Hoje são 368 arquivos versionados, cerca de 53 mil linhas, 119 commits, 39 módulos JavaScript estáticos, 69 componentes React e 95 casos de teste.</p>
+
+<div class="kpi-grid">
+  <div class="kpi"><div class="n">368</div><div class="l">arquivos versionados</div></div>
+  <div class="kpi"><div class="n">~53k</div><div class="l">linhas de código/docs</div></div>
+  <div class="kpi"><div class="n">9</div><div class="l">entrypoints HTML</div></div>
+  <div class="kpi"><div class="n">119</div><div class="l">commits no histórico</div></div>
+  <div class="kpi"><div class="n">39</div><div class="l">módulos JS estáticos</div></div>
+  <div class="kpi"><div class="n">69</div><div class="l">componentes React</div></div>
+  <div class="kpi"><div class="n">95</div><div class="l">casos de teste</div></div>
+  <div class="kpi"><div class="n">6</div><div class="l">tabelas no schema SQL</div></div>
+</div>
+
+<h3>Veredito por dimensão</h3>
+<table>
+  <tr><th style="width:20%">Dimensão</th><th style="width:16%">Avaliação</th><th>Resumo</th></tr>
+  <tr><td>Funcionalidade</td><td><strong>Forte</strong></td><td>Abrangência ampla e coerente com a proposta; vitrine demonstra quase todos os fluxos.</td></tr>
+  <tr><td>Arquitetura</td><td><strong>Atenção</strong></td><td>Duplicação integral de duas implementações; módulos grandes; globais no estático.</td></tr>
+  <tr><td>Qualidade de código</td><td><strong>Atenção</strong></td><td>Padrões locais consistentes, mas componentes órfãos, tokens repetidos e docs defasados.</td></tr>
+  <tr><td>Segurança / LGPD</td><td><strong>Crítico (1 item)</strong></td><td>Maioria das falhas anteriores corrigida; resta escalada de papel via RLS em <code>profiles</code>.</td></tr>
+  <tr><td>Testes / CI</td><td><strong>Razoável → bom</strong></td><td>17 arquivos e 95 casos, CI completo; ainda sem E2E de navegador.</td></tr>
+  <tr><td>Operação / entrega</td><td><strong>Forte</strong></td><td>Pages, Docker multi-stage, Nginx não-root, healthcheck, Capacitor e APK documentados.</td></tr>
+  <tr><td>Documentação</td><td><strong>Parcial</strong></td><td>CLAUDE.md e registros técnicos bons; README e Guidelines desatualizados.</td></tr>
+</table>
+
+<div class="callout warn"><strong>Achado que bloqueia produção.</strong> A política <code>FOR UPDATE</code> da tabela <code>profiles</code> (<code>supabase_schema.sql:88-91</code>) permite que qualquer usuário autenticado altere <strong>todas</strong> as colunas da própria linha, inclusive <code>papel</code>. Como o painel lê o papel justamente dessa tabela (<code>pastorhub-static/js/admin.js:178-201</code>), basta um <code>UPDATE ... SET papel='admin'</code> pelo client Supabase para obter acesso administrativo. Corrigir isso é o item P0-1.</div>
+
+<div class="callout ok"><strong>Conclusão principal.</strong> O projeto evoluiu de "vitrine com falhas críticas" para "vitrine bem endurecida". A duplicação das duas implementações continua sendo o maior custo estrutural, e a escalada de papel em <code>profiles</code> é a única falha de segurança que impede promoção a produto real sem correção prévia.</div>
+
+<h2 id="metodo">2. Escopo, método e limitações</h2>
+
+<p>A análise foi realizada em 28/11/2026 sobre a branch <code>main</code> alinhada ao remoto (<code>4a8fe3e</code>), com inspeção direta de arquivos, contagem por <code>git ls-files</code>/<code>wc -l</code>, buscas com <code>grep</code> e execução das validações disponíveis. Foram examinados: entrypoints HTML, 39 módulos JavaScript do estático, componentes e hooks React, configuração de build/PWA, workflows de CI/CD, Docker/Nginx, Capacitor/Android, schema Supabase, documentação e o histórico das correções recentes.</p>
+
+<h3>Validações executadas</h3>
+<table>
+  <tr><th style="width:32%">Comando</th><th style="width:14%">Resultado</th><th>Observação</th></tr>
+  <tr><td><code>npm run check:static</code></td><td>✅ Passou</td><td>39 arquivos JavaScript do estático com sintaxe válida.</td></tr>
+  <tr><td><code>npm run typecheck</code></td><td>✅ Passou</td><td><code>tsc --noEmit</code> sem erros de tipo.</td></tr>
+  <tr><td><code>npm test</code> / <code>npm run build</code></td><td>⚠️ Não executados</td><td>A instalação local de <code>node_modules</code> estava incompleta (binário opcional do Rollup ausente). O CI usa <code>npm ci</code> e deve executar ambos normalmente.</td></tr>
+</table>
+
+<p><strong>Limitações:</strong> não houve teste de navegador (E2E/visual), análise dinâmica de runtime nem auditoria criptográfica de dependências. Os achados são de inspeção estática, confrontados com os registros <code>docs/auditoria-seguranca-pastorhub.html</code>, <code>docs/analise-projeto-2026-11-21.md</code> e com o código atual do remoto.</p>
+
+<h2 id="arquitetura">3. Arquitetura e organização</h2>
+
+<h3>3.1 As duas implementações</h3>
+<table>
+  <tr><th style="width:17%">Dimensão</th><th>App estático — <code>pastorhub-static/</code></th><th>App React — <code>src/</code></th></tr>
+  <tr><td>Stack</td><td>HTML + CSS + JS puro, IIFEs e globals; sem build. DOMPurify local em <code>js/vendor/</code>.</td><td>React 18.3, TypeScript 5.6, Vite 6.4, Tailwind 4, Radix/shadcn, DOMPurify.</td></tr>
+  <tr><td>Shells</td><td>9 HTML: 3 do app pastor (com <code>pastor.html</code>), 3 do usuário, site e admin. <code>APP_SHELL</code> diferencia mobile/tablet/desktop.</td><td>Um único <code>AppShell.tsx</code> responsivo com drawer, nav inferior e grupos de menu.</td></tr>
+  <tr><td>Navegação</td><td>Views por strings; ações via <code>data-action</code> em <code>window.Actions</code>; redirecionamento da raiz por <code>home-redirect.js</code>.</td><td>Roteador por hash próprio (<code>src/app/router.tsx</code>) com <code>useSyncExternalStore</code> e lazy loading.</td></tr>
+  <tr><td>Estado</td><td><code>localStorage</code>, globals <code>window.Views</code>, <code>window.Actions</code>, <code>window.Usuario</code>.</td><td><code>useState</code> + hooks, <code>OfflineStorage</code> com criptografia em repouso, Supabase opcional.</td></tr>
+  <tr><td>Entrega</td><td>GitHub Pages (workflow copia a pasta para <code>_site/</code>) e container nginx estático.</td><td><code>vite build</code> → <code>dist/</code>; PWA via plugin; APK via Capacitor.</td></tr>
+  <tr><td>Autenticação</td><td>Supabase Auth se configurado; senão modo demo rotulado, com botão explícito "Entrar na demonstração".</td><td>Supabase Auth com opção "Modo Offline".</td></tr>
+</table>
+
+<p>O ponto de integração do React é <code>src/App.tsx</code>: centraliza autenticação, monitora online/offline, aplica <code>Suspense</code> às telas sob demanda e distribui 13 destinos em <code>src/app/AppShell.tsx</code>. O roteador por hash (<code>src/app/router.tsx:1-8</code>) foi escolhido para funcionar no GitHub Pages e na WebView do APK sem rewrite de servidor — decisão correta para os alvos de deploy.</p>
+
+<h3>3.2 App React</h3>
+<ul>
+  <li><strong>23 componentes de tela</strong> em <code>src/components/</code> e <strong>46 primitivas</strong> em <code>src/components/ui/</code> (padrão shadcn: <code>data-slot</code>, <code>cva</code>, <code>cn()</code>).</li>
+  <li><strong>Features</strong>: biblioteca, perfil, planos, admin, docs, site, chat, versículos e configurações em <code>src/features/</code>.</li>
+  <li><strong>Segurança</strong>: <code>src/lib/sanitize.ts</code> (DOMPurify com lista de tags permitidas) usada pelo editor e pela exportação PDF; <code>src/lib/offlineStorage.ts</code> com envelopes criptografados via WebCrypto/IndexedDB.</li>
+  <li><strong>Servidor</strong>: <code>src/supabase/functions/ai-proxy/index.ts</code> concentra 9 provedores de IA e WhatsApp, com chaves em <code>Deno.env</code>, CORS restrito, autenticação e rate limit.</li>
+</ul>
+
+<h3>3.3 App estático</h3>
+<p>Os 39 módulos IIFE publicam interfaces em <code>window</code>. O núcleo funcional é <code>admin.js</code> (2.449 linhas), <code>usuario.js</code> (1.300), <code>admin-planos.js</code> (1.022), <code>ai.js</code> (782), <code>admin-ai.js</code> (758), <code>app.js</code> (708) e <code>sermoes.js</code> (534). Novos módulos de apoio: <code>security.js</code> (sanitização compartilhada), <code>admin-busca-core.js</code>/<code>admin-busca.js</code> (busca com filtros e paginação), <code>home-redirect.js</code> e <code>pastor-redirect.js</code>. A renderização usa template strings com escape e a persistência em <code>localStorage</code> (<code>js/storage.js</code>).</p>
+
+<h3>3.4 Infraestrutura</h3>
+<table>
+  <tr><th style="width:22%">Item</th><th>Estado e função</th></tr>
+  <tr><td>CI (<code>ci.yml</code>)</td><td>Dois jobs: estático (Node 22, <code>check:static</code>) e React (<code>npm ci</code> → typecheck → test → build), com cancelamento de execuções redundantes.</td></tr>
+  <tr><td>Commitlint + Husky</td><td><code>pre-commit</code> valida sintaxe do estático; <code>commit-msg</code> valida Conventional Commits.</td></tr>
+  <tr><td>Pages (<code>pages.yml</code>)</td><td>Publica <code>pastorhub-static/</code> em <code>_site/</code> a cada push em <code>main</code> que altere essa pasta; usa actions v4/v5 e aguarda 60 s pela visibilidade do artefato.</td></tr>
+  <tr><td>Docker</td><td>Multi-stage: deps → development (5173) → builder → production (nginx:1.27-alpine, 8080, não-root, healthcheck <code>/healthz</code>).</td></tr>
+  <tr><td>Nginx</td><td>gzip, cache imutável em <code>/assets/</code>, fallback SPA e headers <code>nosniff</code>, <code>SAMEORIGIN</code> e <code>Referrer-Policy</code>.</td></tr>
+  <tr><td>Capacitor / Android</td><td><code>appId io.pastoral.app</code>, <code>webDir dist</code>, <code>allowBackup=false</code> e regras de extração de dados.</td></tr>
+  <tr><td>Supabase</td><td>6 tabelas com RLS (<code>sermoes</code>, <code>profiles</code>, <code>atendimentos</code>, <code>agenda</code>, <code>notifications</code> e documentos), <code>updated_at</code> e índices em <code>user_id</code>.</td></tr>
+</table>
+
+<h2 id="funcionalidades">4. Inventário funcional</h2>
+<table>
+  <tr><th style="width:22%">Domínio</th><th style="width:39%">App estático</th><th>App React</th></tr>
+  <tr><td>Caderno pastoral</td><td><code>sermoes.js</code>: CRUD, filtros, busca, IA e exportação sanitizada.</td><td><code>MobileSermoes.tsx</code>, <code>SermonEditor.tsx</code>, <code>useSermoes.ts</code>.</td></tr>
+  <tr><td>Agenda e atendimentos</td><td><code>views.js</code>, <code>detalhes.js</code>, <code>app.js</code>.</td><td><code>MobileAgenda.tsx</code>, <code>MobileAtendimentos.tsx</code>.</td></tr>
+  <tr><td>Biblioteca</td><td><code>biblioteca.js</code>, <code>biblioteca-comprar.js</code>, <code>admin-biblioteca.js</code>.</td><td><code>features/biblioteca/</code> (catálogo, detalhe, amostra, aquisição).</td></tr>
+  <tr><td>IA, RAG e OCR</td><td><code>ai.js</code>, <code>conselho.js</code>, <code>assistente.js</code>, <code>admin-ai.js</code>.</td><td><code>features/chat/</code> e chamadas à Edge Function <code>ai-proxy</code>.</td></tr>
+  <tr><td>Versículos diários</td><td><code>versiculos.js</code>, <code>admin-vers.js</code>.</td><td><code>features/versiculos/</code>.</td></tr>
+  <tr><td>Planos e pagamentos</td><td><code>admin-planos.js</code>, <code>pagamentos.js</code>; Pix BR Code e bloqueio por pendência.</td><td><code>features/planos/</code>.</td></tr>
+  <tr><td>Painel administrativo</td><td><code>admin.html</code> com busca global paginada e papel vindo de <code>profiles</code>.</td><td><code>features/admin/AdminPage.tsx</code> com testes de busca.</td></tr>
+  <tr><td>Site e documentos</td><td><code>site.js</code>, <code>site-icons.js</code>, <code>investidor.js</code>, <code>docs.js</code> e 9 páginas A4.</td><td><code>features/site/SitePage.tsx</code>, <code>DocsPage.tsx</code>, cópias em <code>public/docs/</code>.</td></tr>
+  <tr><td>Perfil e usuário final</td><td><code>usuario*.js</code>, <code>perfil.js</code>, <code>imagem.js</code>.</td><td><code>features/perfil/</code> com foto e modais.</td></tr>
+</table>
+
+<p><strong>Observação de produto:</strong> a duplicação também duplica decisões. A busca global do painel, por exemplo, foi implementada e testada separadamente nas duas versões (<code>admin-busca-core.js</code> e <code>features/admin/__tests__/AdminBusca.test.tsx</code>).</p>
+
+<h2 id="qualidade" class="page-break">5. Qualidade de código e dívida técnica</h2>
+
+<h3>5.1 Pontos fortes</h3>
+<ul>
+  <li>Padrão de componentes React consistente: <code>data-slot</code>, <code>cn()</code>, variantes <code>cva</code> e exports nomeados em 46 primitivas.</li>
+  <li>Sanitização centralizada nos dois stacks, com fallback seguro para texto escapado quando DOMPurify não está disponível.</li>
+  <li>Textos, comentários e mensagens de erro em pt-BR em praticamente todo o código.</li>
+  <li>Roteador próprio minimalista, compatível com Pages e WebView; separação de domínio por IIFE no estático.</li>
+  <li>Ausência de <code>console.log</code> solto; <code>console.error</code> pontual e logger próprio.</li>
+  <li>17 arquivos de teste cobrindo navegação, busca, sanitização, paginação, auth e exportação.</li>
+</ul>
+
+<h3>5.2 Dívidas mapeadas</h3>
+<table>
+  <tr><th style="width:8%">ID</th><th style="width:31%">Achado</th><th style="width:10%">Impacto</th><th>Evidência / detalhe</th></tr>
+  <tr><td>DF-01</td><td>Duplicação integral das duas implementações</td><td>Alto</td><td>Mesmo domínio em <code>pastorhub-static/js/</code> e <code>src/features/</code>; dobra custo de manutenção.</td></tr>
+  <tr><td>DF-02</td><td>Monólitos JavaScript</td><td>Alto</td><td><code>admin.js</code> 2.449, <code>usuario.js</code> 1.300, <code>admin-planos.js</code> 1.022, <code>ai.js</code> 782 linhas; limite interno desejado é 250–300.</td></tr>
+  <tr><td>DF-03</td><td>Componentes React órfãos</td><td>Médio</td><td><code>Dashboard</code>, <code>QuickActions</code>, <code>AtendimentosList</code>, <code>AgendaCalendar</code>, <code>VideosLinks</code>, <code>PalestrasIA</code>, <code>AppSidebar</code>, <code>MobileSettings/Splash/Onboarding/Recursos</code> não são montados por <code>App.tsx</code>.</td></tr>
+  <tr><td>DF-04</td><td>Helpers e tokens repetidos</td><td>Médio</td><td><code>:root</code> duplicado em 6 CSS do estático; várias implementações de escape ainda coexistem embora <code>security.js</code> tente centralizar.</td></tr>
+  <tr><td>DF-05</td><td>Dependências coringa e não usadas</td><td>Médio</td><td><code>@supabase/supabase-js</code>, <code>clsx</code> e <code>tailwind-merge</code> com <code>"*"</code>; <code>react-hook-form</code> segue sem uso em telas.</td></tr>
+  <tr><td>DF-06</td><td>Assets PWA referenciados e ausentes</td><td>Médio</td><td><code>vite.config.mts</code> referencia <code>favicon.ico</code>, <code>apple-touch-icon.png</code>, <code>mask-icon.svg</code>, <code>pwa-192/512</code>; <code>public/</code> só tem documentos.</td></tr>
+  <tr><td>DF-07</td><td>Arquivos fora do escopo documental</td><td>Baixo</td><td><code>figma-project/</code> (protótipo com paleta laranja) ausente do CLAUDE.md; <code>docs/Guidelines.md</code> ainda é template.</td></tr>
+  <tr><td>DF-08</td><td>Documentação defasada</td><td>Médio</td><td><code>README.md</code> afirma que Pages publica a raiz e que há "auth simulada"; na prática a raiz é <code>pastorhub-static/</code> e já há Supabase Auth opcional. <code>CHANGELOG.md</code> mantém tudo em <code>[Unreleased]</code>.</td></tr>
+  <tr><td>DF-09</td><td>Cores hardcoded no React</td><td>Baixo</td><td>Uso recorrente de <code>bg-[#002645]</code>, <code>text-[#95C121]</code> em vez de tokens.</td></tr>
+  <tr><td>DF-10</td><td>Ausência de E2E e métrica de cobertura</td><td>Médio</td><td>9 shells × 3 larguras sem teste de navegador; Vitest sem cobertura configurada.</td></tr>
+</table>
+
+<h2 id="seguranca">6. Segurança e privacidade</h2>
+
+<h3>6.1 Correções já entregues (19 commits recentes)</h3>
+<table>
+  <tr><th style="width:8%">ID</th><th style="width:38%">Falha anterior</th><th>Estado atual e evidência</th></tr>
+  <tr><td>C-01</td><td>XSS no editor e na impressão</td><td><strong>Corrigido.</strong> <code>src/lib/sanitize.ts</code> (DOMPurify) usado em <code>SermonEditor.tsx:41,66</code> e <code>pdf/printHtml.ts:184</code>; <code>js/security.js</code> no estático.</td></tr>
+  <tr><td>C-02</td><td>Injeção no filtro PostgREST</td><td><strong>Corrigido.</strong> <code>sermoes.ts:173+</code> remove metacaracteres, limita a 80 chars e só inclui <code>tags.cs</code> para termo único.</td></tr>
+  <tr><td>C-03</td><td>CSP com <code>unsafe-inline/unsafe-eval</code></td><td><strong>Corrigido no React.</strong> <code>index.html:7</code> agora usa <code>script-src 'self'</code>, <code>object-src 'none'</code> e <code>base-uri 'self'</code>.</td></tr>
+  <tr><td>C-04</td><td>CORS aberto e erros de provedor vazados</td><td><strong>Corrigido.</strong> <code>ai-proxy/index.ts:16-38</code> valida <code>ALLOWED_ORIGIN</code>; há auth, rate limit (429) e mensagem genérica (500).</td></tr>
+  <tr><td>C-05</td><td>Senhas hardcoded / login demo irrestrito</td><td><strong>Mitigado.</strong> Senhas removidas; entrada demo é um botão explícito e rotulado (<code>admin.js:2357-2370</code>).</td></tr>
+  <tr><td>C-06</td><td>Dados locais sem cifra</td><td><strong>Corrigido no React.</strong> <code>offlineStorage.ts:38+</code> usa WebCrypto + IndexedDB.</td></tr>
+  <tr><td>C-07</td><td>Android com backup habilitado</td><td><strong>Corrigido.</strong> <code>AndroidManifest.xml:5</code> com <code>allowBackup="false"</code> e <code>data_extraction_rules.xml</code>.</td></tr>
+  <tr><td>C-08</td><td>Schema/RLS incompletos</td><td><strong>Parcial.</strong> <code>profiles</code>, <code>notifications</code>, <code>updated_at</code> e mais políticas adicionados — mas ver SEC-01.</td></tr>
+</table>
+
+<h3>6.2 Achados remanescentes</h3>
+
+<div class="finding">
+  <div class="title"><span class="severity s-crit">CRÍTICO</span> SEC-01 · Escalada de privilégio pela política de UPDATE em <code>profiles</code></div>
+  <div><code>supabase_schema.sql:88-91</code> autoriza qualquer usuário a atualizar a própria linha em <code>profiles</code> sem restringir colunas. Como <code>papel</code> faz parte da tabela e o painel o lê como fonte confiável (<code>pastorhub-static/js/admin.js:178-201</code>), o usuário pode promover-se a <code>admin</code> via client Supabase e acessar todas as seções administrativas.</div>
+  <div class="ev">Correção: obter <code>papel</code> somente de fonte não editável pelo usuário (claim JWT via Edge Function ou tabela separada com GRANT/RLS restrito) e criar política <code>FOR UPDATE</code> que impeça a alteração de <code>papel</code> — por exemplo, <code>WITH CHECK (papel = (SELECT papel FROM public.profiles WHERE id = auth.uid()))</code> — além de <code>REVOKE UPDATE(papel)</code> do role autenticado.</div>
+</div>
+
+<div class="finding">
+  <div class="title"><span class="severity s-med">MÉDIO</span> SEC-02 · CSP do estático e dependências de CDN</div>
+  <div>Os shells permitem <code>style-src 'unsafe-inline'</code>, <code>connect-src https:</code> irrestrito e scripts de <code>cdnjs.cloudflare.com</code>/<code>cdn.jsdelivr.net</code> sem <code>integrity</code> (SRI). A raiz React ainda declara <code>lang="en"</code> e o título "Pastoral Care App (Community) (cópia)" (<code>index.html:3,8</code>).</div>
+  <div class="ev">Correção: restringir origens de conexão, adicionar SRI ou empacotar as libs, e alinhar idioma/título ao produto.</div>
+</div>
+
+<div class="finding">
+  <div class="title"><span class="severity s-med">MÉDIO</span> SEC-03 · Modo demo concede papel administrativo</div>
+  <div><code>admin.js:2361-2368</code> cria uma conta demo com <code>papel: 'admin'</code>. Está rotulado na interface e é adequado para vitrine, mas precisa ser removido ou isolado se o mesmo build for usado com dados reais.</div>
+  <div class="ev">Correção: desabilitar o botão demo quando <code>PastorAuth.configurado()</code> for verdadeiro e exigir papel do servidor.</div>
+</div>
+
+<div class="finding">
+  <div class="title"><span class="severity s-low">BAIXO</span> SEC-04 · Afirmações de encriptação no site</div>
+  <div><code>SitePage.tsx:690</code> e <code>investidor.ts</code> afirmam que relatórios são "anonimizados e encriptados na nuvem". A criptografia em repouso existe no React, mas a versão estática publicada ainda usa <code>localStorage</code> em texto puro para vários domínios.</div>
+  <div class="ev">Correção: alinhar o discurso ao modo demonstração ou estender a criptografia ao estático.</div>
+</div>
+
+<h3>6.3 Práticas corretas confirmadas</h3>
+<ul>
+  <li>Nenhum segredo real versionado: apenas <code>.env.example</code> e <code>android/keystore.properties.example</code> com placeholders; <code>js/config.js</code> vazio.</li>
+  <li>RLS habilitado em todas as tabelas do schema, com políticas separadas por operação.</li>
+  <li>Chaves de IA exclusivamente na Edge Function; CSP rígida na raiz React; sanitização nos dois stacks.</li>
+  <li><code>.gitignore</code> cobre <code>.env</code>, <code>dist</code>, <code>node_modules</code>, keystores e <code>android/app/build</code>; workflows com permissões mínimas.</li>
+</ul>
+
+<h2 id="testes" class="page-break">7. Testes, validação e observabilidade</h2>
+
+<p>Existem <strong>17 arquivos de teste</strong>, <strong>95 casos</strong> e mais de 200 asserções, executados por Vitest 5 com jsdom e setup em <code>src/test/setup.ts</code>.</p>
+
+<table>
+  <tr><th style="width:52%">Arquivo</th><th>Foco</th></tr>
+  <tr><td><code>app/__tests__/AppShell.nav.test.tsx</code></td><td>Navegação e ordem dos itens do shell.</td></tr>
+  <tr><td><code>features/admin/__tests__/{AdminBusca,adminBuscaEstatica,busca}.test.*</code></td><td>Busca global em ambos os painéis.</td></tr>
+  <tr><td><code>components/__tests__/Dashboard.atendimentos.test.tsx</code></td><td>Lista de atendimentos.</td></tr>
+  <tr><td><code>hooks/__tests__/useSermoes*.test.tsx</code></td><td>Paginação, carregamento e sincronização.</td></tr>
+  <tr><td><code>lib/__tests__/offlineStorage.test.ts</code></td><td>Fila offline e criptografia em repouso.</td></tr>
+  <tr><td><code>lib/supabase/__tests__/{auth,edgeFunctions,sermoes}.test.ts</code></td><td>Auth, Edge Function e operações de sermões.</td></tr>
+  <tr><td><code>lib/pdf/__tests__/{plainText,printHtml}.test.ts</code></td><td>Exportação e sanitização na impressão.</td></tr>
+  <tr><td><code>features/perfil/__tests__/*</code>, <code>features/biblioteca/__tests__/*</code>, <code>styles/__tests__/siteReset.test.ts</code></td><td>Perfil, biblioteca e reset de estilos.</td></tr>
+</table>
+
+<h3>Lacunas</h3>
+<ul>
+  <li>Nenhum teste automatizado para os 39 módulos do estático além da checagem de sintaxe.</li>
+  <li>Sem testes E2E de navegador nem verificação visual dos 9 shells em três larguras.</li>
+  <li>Sem métrica de cobertura e sem telemetria de erro/alertas em produção.</li>
+</ul>
+
+<h2 id="performance">8. Performance e escalabilidade</h2>
+<ul>
+  <li><strong>Boa:</strong> telas do React carregadas com <code>React.lazy</code>/<code>Suspense</code>, reduzindo o bundle inicial.</li>
+  <li><strong>Boa:</strong> roteador sem dependência externa; Pages estático sem etapa de build; cache imutável em <code>/assets/</code> no Nginx.</li>
+  <li><strong>Atenção:</strong> bibliotecas grandes (Radix, Recharts, Supabase, DOMPurify) instaladas de forma ampla; build local não medido nesta análise.</li>
+  <li><strong>Atenção:</strong> <code>localStorage</code> (limite típico de 5 MB) e RAG/OCR no cliente não escalam para acervos grandes nem histórico extenso.</li>
+  <li><strong>Boa:</strong> hook <code>useSermoes</code> com paginação e índices no schema por <code>user_id</code>.</li>
+</ul>
+
+<h2 id="acessibilidade">9. Acessibilidade e UX</h2>
+<ul>
+  <li>Os 9 shells estáticos declaram <code>lang="pt-BR"</code> e viewport; a raiz React usa <code>lang="en"</code> (corrigir).</li>
+  <li><code>Link</code> preserva <code>href</code> e ctrl/cmd-click; o drawer fecha com Escape (<code>AppShell.tsx</code>); banner e menus usam atributos <code>aria-*</code>.</li>
+  <li><strong>Lacunas:</strong> sem auditoria sistemática de contraste, ordem de foco em modais ou <code>aria-live</code> em toasts; gráficos em <code>ui/chart.tsx</code> usam <code>dangerouslySetInnerHTML</code> com config estática.</li>
+</ul>
+
+<h2 id="roadmap" class="page-break">10. Roadmap priorizado</h2>
+
+<h3>P0 — antes de qualquer uso com dados reais</h3>
+<table>
+  <tr><th style="width:8%">#</th><th style="width:44%">Ação</th><th style="width:14%">Esforço</th><th>Resultado esperado</th></tr>
+  <tr><td>1</td><td>Corrigir a escalada de papel em <code>profiles</code>: restringir UPDATE e mover <code>papel</code> para fonte não editável pelo usuário.</td><td>Médio</td><td>Fim do acesso administrativo auto-concedido.</td></tr>
+  <tr><td>2</td><td>Desabilitar login demo quando Supabase estiver configurado e remover papéis admin do cliente.</td><td>Baixo</td><td>Nenhum caminho de acesso irrestrito em build de produção.</td></tr>
+  <tr><td>3</td><td>Validar a política de RLS com testes de integração usando dois usuários reais.</td><td>Médio</td><td>Evidência de que a correção 1 não regrediu.</td></tr>
+</table>
+
+<h3>P1 — próximo ciclo</h3>
+<table>
+  <tr><th style="width:8%">#</th><th style="width:44%">Ação</th><th style="width:14%">Esforço</th><th>Resultado esperado</th></tr>
+  <tr><td>4</td><td>Decidir a implementação canônica e congelar a outra como legado/demo.</td><td>Alto (decisão)</td><td>Fim da duplicação de custo.</td></tr>
+  <tr><td>5</td><td>Quebrar <code>admin.js</code>, <code>usuario.js</code> e <code>SitePage.tsx</code>; remover componentes órfãos.</td><td>Alto</td><td>Manutenção previsível e bundle menor.</td></tr>
+  <tr><td>6</td><td>Fixar dependências coringa, criar ícones PWA em <code>public/</code> e adicionar SRI aos CDNs.</td><td>Baixo</td><td>Build reproduzível e instalação confiável.</td></tr>
+  <tr><td>7</td><td>Atualizar READMEs, CHANGELOG e Guidelines; documentar <code>figma-project/</code>.</td><td>Baixo</td><td>Documentação coerente com o código.</td></tr>
+</table>
+
+<h3>P2 — qualidade contínua</h3>
+<ul>
+  <li>E2E com Playwright dos 9 shells em mobile/tablet/desktop e métrica de cobertura no CI.</li>
+  <li>Unificar tokens de cor e helpers de escape em fontes compartilhadas.</li>
+  <li>Auditoria WCAG 2.1 AA e telemetria de erro/métricas de produto.</li>
+  <li>Estender criptografia em repouso ao app estático ou alinhar o discurso de LGPD ao modo demo.</li>
+</ul>
+
+<h2 id="conclusao">11. Conclusão</h2>
+
+<p>O PastorHub entrega uma proposta de valor clara e uma cobertura funcional rara para um projeto dessa escala. O ciclo recente de correções mostrou disciplina de engenharia: sanitização, CSP, CORS, rate limit, criptografia e testes acompanharam o crescimento do produto.</p>
+
+<p>Resta um ponto crítico objetivo — a escalada de papel via RLS em <code>profiles</code> — e um ponto estratégico — a manutenção de duas implementações paralelas. Com o P0 executado e a definição de um alvo canônico, o projeto estará em condições de sair da condição de vitrine com segurança.</p>
+
+<div class="callout ok"><strong>Resumo em uma frase.</strong> Vitrine bem construída e agora bem endurecida; falta corrigir a autorização no banco e consolidar a arquitetura antes de uso com dados reais.</div>
+
+<h2 id="publicacao">12. Publicação e URLs de teste</h2>
+<table>
+  <tr><th style="width:22%">Finalidade</th><th>URL</th></tr>
+  <tr><td>Vitrine (raiz do Pages)</td><td>https://devjogerio.github.io/PastorHub_CadernoPastoral/</td></tr>
+  <tr><td>Site institucional</td><td>https://devjogerio.github.io/PastorHub_CadernoPastoral/site.html</td></tr>
+  <tr><td>App mobile (direto)</td><td>https://devjogerio.github.io/PastorHub_CadernoPastoral/index.html</td></tr>
+  <tr><td>Painel administrativo</td><td>https://devjogerio.github.io/PastorHub_CadernoPastoral/admin.html</td></tr>
+  <tr><td>App do pastor (redirect)</td><td>https://devjogerio.github.io/PastorHub_CadernoPastoral/pastor.html</td></tr>
+</table>
+<p>O workflow <code>pages.yml</code> publica o <strong>conteúdo de <code>pastorhub-static/</code> na raiz</strong> do domínio; por isso o caminho <code>/pastorhub-static/</code> não existe no site publicado (retorna 404). A documentação no README raiz está desatualizada nesse ponto (DF-08).</p>
+
+<h2 id="apendice-a">Apêndice A — Evidências e comandos utilizados</h2>
+<table>
+  <tr><th style="width:52%">Comando / arquivo</th><th>Finalidade</th></tr>
+  <tr><td><code>git ls-files | wc -l</code>, <code>git log --oneline</code></td><td>Contagem de arquivos (368) e histórico (119 commits).</td></tr>
+  <tr><td><code>find src pastorhub-static -type f ... | xargs wc -l</code></td><td>Volume: <code>src/</code> 24.603 linhas, <code>js/</code> 14.004, <code>css/</code> 5.051.</td></tr>
+  <tr><td><code>npm run check:static</code>, <code>npm run typecheck</code></td><td>Validações que passaram localmente.</td></tr>
+  <tr><td><code>grep -rn "sanitizeHtml\|DOMPurify\|allowBackup\|CREATE POLICY"</code></td><td>Verificação das correções de segurança e da política de RLS.</td></tr>
+  <tr><td><code>git log main..origin/main</code></td><td>Identificação dos 19 commits remotos incorporados nesta revisão.</td></tr>
+  <tr><td><code>docs/auditoria-seguranca-pastorhub.html</code></td><td>Referência histórica: 6 críticas, 7 altas, 5 médias, 3 baixas e 32 CVEs.</td></tr>
+</table>
+
+<h2 id="apendice-b">Apêndice B — Módulos JavaScript do app estático (39)</h2>
+<table>
+  <tr><th style="width:30%">Módulo</th><th style="width:8%">Linhas</th><th>Responsabilidade</th></tr>
+  <tr><td><code>admin.js</code></td><td>2.449</td><td>Painel administrativo, 18 seções, sessão e papel.</td></tr>
+  <tr><td><code>usuario.js</code></td><td>1.300</td><td>App do membro: bíblia, sermões, comunidade, agenda, auth.</td></tr>
+  <tr><td><code>admin-planos.js</code></td><td>1.022</td><td>Planos, assinaturas, gateways e faturamento.</td></tr>
+  <tr><td><code>ai.js</code></td><td>782</td><td>Ecossistema de IA, LLMs, RAG/BM25, OCR e proxy.</td></tr>
+  <tr><td><code>admin-ai.js</code></td><td>758</td><td>Integrações e base de conhecimento no admin.</td></tr>
+  <tr><td><code>app.js</code></td><td>708</td><td>Shell do app pastor: navegação, busca e auth.</td></tr>
+  <tr><td><code>views.js</code> / <code>sermoes.js</code></td><td>562 / 534</td><td>Views e CRUD de sermões com exportação.</td></tr>
+  <tr><td><code>biblioteca-comprar.js</code> / <code>docs.js</code></td><td>451 / 394</td><td>Compra/aluguel e documentos editoriais.</td></tr>
+  <tr><td><code>admin-busca.js</code> / <code>admin-busca-core.js</code></td><td>381 / 82</td><td>Busca global com filtros, paginação e debounce.</td></tr>
+  <tr><td><code>conselho.js</code> / <code>usuario-perfil.js</code></td><td>372 / 370</td><td>Conselho com IA e perfil do usuário.</td></tr>
+  <tr><td><code>detalhes.js</code> / <code>biblioteca.js</code></td><td>357 / 321</td><td>Modais de detalhe e acervo da biblioteca.</td></tr>
+  <tr><td><code>admin-biblioteca.js</code> / <code>investidor.js</code></td><td>265 / 254</td><td>Admin da biblioteca e dados da proposta.</td></tr>
+  <tr><td><code>admin-vers.js</code> / <code>versiculos.js</code></td><td>249 / 226</td><td>Versículos no admin e motor diário.</td></tr>
+  <tr><td><code>usuario-menu.js</code> / <code>site.js</code></td><td>225 / 215</td><td>Drawer do usuário e site institucional.</td></tr>
+  <tr><td><code>storage.js</code> / <code>perfil.js</code></td><td>205 / 200</td><td>Persistência offline e perfil do pastor.</td></tr>
+  <tr><td><code>data.js</code> / <code>usuario-home.js</code> / <code>ui.js</code></td><td>193 / 192 / 190</td><td>Dados, home do membro e helpers de UI.</td></tr>
+  <tr><td><code>supabase-client.js</code> / <code>assistente.js</code></td><td>150 / 116</td><td>Auth real/Edge Functions e chat de estudo.</td></tr>
+  <tr><td><code>pagamentos.js</code> / <code>icons.js</code> / <code>security.js</code></td><td>101 / 89 / 75</td><td>Pix, ícones SVG e sanitização compartilhada.</td></tr>
+  <tr><td><code>site-icons.js</code> / <code>demo.js</code> / <code>imagem.js</code></td><td>72 / 57 / 30</td><td>Ícones do site, banner demo e avatar.</td></tr>
+  <tr><td><code>app-shell.js</code> / <code>config.js</code> / <code>home-redirect.js</code> / <code>pastor-redirect.js</code></td><td>21 / 13 / 9 / 8</td><td>Shell, config Supabase e redirecionamentos.</td></tr>
+  <tr><td><code>vendor/purify.min.js</code></td><td>6</td><td>DOMPurify local (arquivo minificado).</td></tr>
+</table>
+
+<div class="footer"><span>PastorHub · Análise Detalhada do Projeto · v1.1 · 28/11/2026 · Página </span></div>
+
+</body>
+</html>
