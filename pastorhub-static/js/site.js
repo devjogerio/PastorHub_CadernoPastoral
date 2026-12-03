@@ -5,7 +5,7 @@
 (function () {
   const $ = (s) => document.querySelector(s);
   const INV = window.INVESTIDOR;
-  const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const esc = window.escapeHtml;
 
   /* ---------- Menu mobile ---------- */
   const header = $('#site-header');

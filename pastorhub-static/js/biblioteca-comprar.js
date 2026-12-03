@@ -23,9 +23,7 @@
   const estado = { categoria: 'todos', termo: '', enviando: false, gatilho: null };
   const $ = (s) => document.querySelector(s);
   const $$ = (s) => document.querySelectorAll(s);
-  const esc = (s) => String(s == null ? '' : s)
-    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  const esc = window.escapeHtml;
   const norm = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 
   function livros() { return (window.BIBLIOTECA && window.BIBLIOTECA.livros) || []; }

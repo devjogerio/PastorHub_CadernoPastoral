@@ -15,13 +15,9 @@
   ];
   var ATRIBUTOS_PERMITIDOS = ['class', 'href', 'rel', 'target', 'title'];
 
-  /* Escapa texto puro. Usa o escapeHtml global quando existir para manter
-     uma única implementação; senão, cria um nó de texto. */
+  /* Escapa texto puro delegando ao helper único (js/utils.js). */
   function escapeHtml(valor) {
-    if (typeof window.escapeHtml === 'function') return window.escapeHtml(valor);
-    var d = document.createElement('div');
-    d.textContent = valor == null ? '' : String(valor);
-    return d.innerHTML;
+    return window.escapeHtml(valor == null ? '' : String(valor));
   }
 
   /* Sanitiza HTML vindo de usuário, IA ou armazenamento local.

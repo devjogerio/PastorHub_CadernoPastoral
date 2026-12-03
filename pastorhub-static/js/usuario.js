@@ -10,11 +10,7 @@
 
   const $ = (s) => document.querySelector(s);
   const $$ = (s) => document.querySelectorAll(s);
-  const escapeHtml = window.escapeHtml || function (s) {
-    return String(s == null ? '' : s)
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-  };
+  const escapeHtml = window.escapeHtml;
   const icon = window.icon || function (name, cls) {
     return '<span class="icon ' + (cls || '') + '" aria-hidden="true">' + (name || '') + '</span>';
   };

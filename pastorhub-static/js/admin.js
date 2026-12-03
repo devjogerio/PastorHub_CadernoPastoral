@@ -8,10 +8,7 @@
   // Registro de ações (data-action="nome")
   const Actions = (window.Actions = window.Actions || {});
 
-  const esc = (s) =>
-    String(s == null ? '' : s)
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  const esc = window.escapeHtml;
 
   const initials = (n) => String(n || 'P').split(' ').filter(Boolean).map((x) => x[0]).join('').toUpperCase().slice(0, 2);
 

@@ -125,7 +125,7 @@
   const SIZES = { sm: '16', md: '20', lg: '24', xl: '32' };
 
   function resolve(name) {
-    const n = String(name || '').toLower();
+    const n = String(name || '').toLowerCase();
     return ICONS[n] || ICONS[ALIASES[n]] || '';
   }
 
