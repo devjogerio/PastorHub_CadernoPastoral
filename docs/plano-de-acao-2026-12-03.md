@@ -1,0 +1,172 @@
+# Plano de Ação PastorHub — 2026-12-03
+
+Como executar o roadmap fase por fase. Cada etapa lista: **objetivo → tarefas (arquivos) → validação → critério de aceite → esforço**. Fluxo de trabalho por tarefa no fim do documento.
+
+Legenda de esforço: P = meio período · M = 1–2 dias · G = 3–5 dias · XG = 1–2 semanas.
+
+---
+
+## Etapa F0 — Higiene, assets e dívida técnica
+
+### F0.1 Segurança imediata (P)
+- Rotacionar o token `gh` exposto em sessão anterior (GitHub → Settings → Developer settings → Tokens; atualizar credenciais locais).
+- **Aceite:** token antigo revogado; push/pull funcionando com o novo.
+- **Validação:** `git push origin main` OK.
+
+### F0.2 `public/` + ícones PWA (M)
+- Criar `public/`: `favicon.ico`, `apple-touch-icon.png` (180×180), `mask-icon.svg`, `pwa-192x192.png`, `pwa-512x512.png` (logo da marca `#002645`/`#95C121`).
+- **Arquivos:** `public/*` (novo), `vite.config.mts` (conferir referências).
+- **Validação:** `npm run build` → `dist/` contém os ícones; DevTools → Application → Manifest sem erros.
+- **Aceite:** PWA instalável no Chrome (prompt de instalação funciona).
+
+### F0.3 Dependências (P)
+- Fixar `@supabase/supabase-js`, `clsx`, `tailwind-merge` (remover `*`); remover `react-hook-form` se `grep` confirmar desuso.
+- **Validação:** `npm run typecheck && npm test && npm run build`.
+
+### F0.4 Órfãos React (M)
+- Auditar contra `App.tsx`/`Mobile*` atuais; remover os não referenciados + teste órfão. `SermonItem` e `figma/` avaliar caso a caso.
+- **Validação:** `npm run typecheck && npm test && npm run build` verdes; `grep` sem imports mortos.
+
+### F0.5 Helper único de escape (M)
+- Criar `pastorhub-static/js/utils.js` com `escapeHtml`/`esc` global; trocar nos ~8 módulos; carregar antes dos demais nos 9 shells.
+- **Validação:** `npm run check:static`; smoke dos 4 shells no navegador (sem erros de console).
+
+### F0.6 `admin.js` em módulos (XG)
+- Extrair domínios já existentes (`admin-planos.js`, `admin-vers.js`, `admin-ai.js`, `admin-biblioteca.js`, `admin-busca*.js`) e criar `admin-usuarios.js`, `admin-financeiro.js`, `admin-config.js`, `admin-logs.js`; `admin.js` vira orquestrador ≤ 300 linhas.
+- **Validação:** `check:static` + smoke das 18 seções no navegador (chrome devtools, console limpo).
+
+### F0.7 `useSermoes` menor (M)
+- Mover persistência para `lib/offlineStorage`/`supabaseService` já existentes; hook fica só com estado/derivados.
+- **Validação:** `npm test` (manter 99+ verdes, ajustar testes do hook).
+
+### F0.8 Dark mode React (M)
+- Montar `ThemeProvider` (`next-themes`) em `main.tsx`; classe `dark` no `<html>`; revisar `ui/sonner.tsx`.
+- **Validação:** alternância manual em Configurações; sem flash no load.
+
+### F0.9 Migrations versionadas (M)
+- Criar `supabase/migrations/0001_init.sql` a partir de `supabase_schema.sql`; documentar no README do supabase.
+- **Validação:** aplicar em projeto Supabase de teste (SQL editor/CLI) sem erro.
+
+### F0.10 `figma-project/` (P)
+- Decidir: documentar no `CLAUDE.md` §7 ou mover para `pastorhub-static/docs/`. Executar decisão.
+
+**Definição de pronto F0:** itens F0.1–F0.10 concluídos; CI verde; PWA instalável; zero órfãos; `admin.js` ≤ 300 linhas.
+
+---
+
+## Etapa F1 — IA em produção
+
+### F1.1 `generate-sermon` real (G)
+- Implementar `supabase/functions/generate-sermon/index.ts` (base: `.ts.example`): entrada `{texto, tema, tipo, publico, tom}`, prompt por tipo/tom, saída JSON estruturado, timeout, custo logado.
+- Secrets: `OPENAI_API_KEY` etc. via `supabase secrets set`; nada no cliente.
+- **Validação:** `supabase functions serve` + curl; depois app React gerando sermão real.
+- **Aceite:** sermão real nas 5 combinações de tipo × tom; custo/sermão registrado < R$ 0,05 (gpt-4o-mini).
+
+### F1.2 Integração cliente (M)
+- React `SermonGenerator` → chamar Edge (via `supabaseService`), estados loading/erro/retry, fair-use por plano (contagem local + server).
+- Estático `js/ai.js` → mesma Edge.
+- **Validação:** teste e2e manual nos dois alvos; `npm test` com novos testes do serviço.
+
+### F1.3 RAG real (G)
+- Extensão pgvector no Supabase; tabela `documentos_chunks(embedding vector(768))`; Edge `rag-ingest` (upload `.md/.pdf` → chunk → embedding) e busca híbrida.
+- Painel admin (estático) passa a enviar para o servidor; OCR assíncrono com fila simples.
+- **Validação:** perguntas no assistente respondem com citações `[1][2]`; busca BM25 (client) continua como fallback offline.
+
+### F1.4 Guardrails (P)
+- Revisão obrigatória pelo pastor (banner), watermark no PDF, política de conteúdo no prompt.
+- **Aceite:** nenhum conteúdo sai do app sem revisão explícita.
+
+**Definição de pronto F1:** geração real + RAG com fontes + custo medido, nos dois alvos.
+
+---
+
+## Etapa F2 — WhatsApp Cloud API
+
+### F2.1 Setup Meta (P, administrativo)
+- Conta Business, número, templates pt-BR aprovados (lembrete, confirmação, cobrança).
+
+### F2.2 Envio server-side (G)
+- Edge `whatsapp-send` (fila + retry + idempotência por `mensagem_id`), token via secrets, nunca na URL.
+- **Validação:** envio real para número de teste; webhook de status atualiza entrega.
+
+### F2.3 Agendador e confirmações (M)
+- Cron (Supabase pg_cron/Edge scheduled) diário: lembretes do dia → fila; webhook de resposta do membro → status do atendimento.
+- Painel: conexão, templates, log de envios, opt-out.
+- **Aceite:** lembrete real → confirmação refletida no app (estático e React).
+
+---
+
+## Etapa F3 — Meet AI real
+
+### F3.1 Áudio + ASR (XG)
+- `getUserMedia`/`MediaRecorder` na sessão; upload em chunks para Edge `meet-ai`; ASR com diarização (Whisper API ou Deepgram) → turnos Pastor/Membro.
+- **Validação:** sessão de 10 min transcrita com turnos corretos.
+
+### F3.2 Análise e relatório (G)
+- Edge: sentimentos (geral, picos), orientações, relatório PDF/TXT; histórico de cuidado persistido.
+- **Aceite:** relatório confidencial gerado e exportado; consentimento gravado por sessão (LGPD).
+
+### F3.3 Privacidade (P)
+- Aviso de gravação, opt-in por sessão, anonimização option, retenção configurável.
+
+---
+
+## Etapa F4 — Pagamentos reais
+
+### F4.1 Gateway (P, decisão) → F4.2 Webhooks e ciclo (G)
+- Escolha inicial: **Asaas** ou **Mercado Pago** (Pix recorrente + cartão).
+- Edges: `pagamentos-webhook` (validação de assinatura), `assinaturas-ciclo` (gera cobrança no vencimento, tolerância, bloqueio/desbloqueio server-side).
+- Credenciais: do `localStorage` do painel para secrets do servidor (painel vira UI de configuração que grava via Edge, mascarada).
+- **Validação:** sandbox — assinatura criada, cobrança gerada no vencimento, bloqueio após tolerância, desbloqueio após pagamento.
+- **Aceite:** ciclo completo automático em sandbox; depois produção com valor real.
+
+### F4.3 Relatórios (M)
+- Conciliação e MRR no admin; exportação CSV.
+
+---
+
+## Etapa F5 — Distribuição
+
+### F5.1 PWA produção (P) — após F0.2
+- Update toast do service worker, install prompt customizado.
+
+### F5.2 APK assinado (G)
+- Keystore em segredo do CI; `apk:generate` + upload de artifact; `versionCode` automático.
+- **Validação:** APK instala e roda; login Supabase funciona no device.
+
+### F5.3 Play Store (P, administrativo + M técnico)
+- Conta dev, ficha pt-BR, política de privacidade, trilha interna → fechada.
+
+---
+
+## Etapa F6 — Go-to-market e governança
+
+### F6.1 Beta fechado (contínuo, a partir de ~S12)
+- Convites (lista do site), canal WhatsApp do beta, formulário de feedback, métricas de uso mínimas (Sentry/analytics leve).
+
+### F6.2 LGPD (M)
+- Termos de uso, política de privacidade, consentimento no onboarding, DPA com provedores, anonimização de relatórios.
+
+### F6.3 Observabilidade (M)
+- Sentry (React + Edge), logs estruturados, alerta de custo de IA e falha de webhook.
+
+### F6.4 Comercial (M)
+- Página de planos com checkout real (pós-F4), SEO no site institucional, materiais da proposta atualizados.
+
+---
+
+## Fluxo de trabalho por tarefa (rotina)
+
+1. **Antes:** ler a tarefa; se tocar UI, declarar alvo (React `src/` ou estático) e carregar skills (`brainstorming` → `writing-plans` para features novas; TDD para código).
+2. **Executar:** TDD quando houver lógica; commits pequenos e Convencionais (≤100 chars); Husky valida (`check:static` + commitlint).
+3. **Validar sempre:** `npm run check:static && npm run typecheck && npm test && npm run build`.
+4. **UI:** smoke no navegador nas 3 larguras (375/820/1280), console limpo, sem overflow; site/admin/app usuários quando estático.
+5. **Fechar:** atualizar checkbox da fase aqui e no roadmap; push; conferir `pages.yml` se `pastorhub-static/` mudou.
+
+## Definição de Pronto global (DoD)
+- [ ] Testes/typecheck/build verdes
+- [ ] Sem segredos no cliente; CSP respeitada
+- [ ] a11y: `aria-hidden` decorativo, foco visível, rótulos em icon-only
+- [ ] Ícones pelo sistema (`docs/sistema-icos.md`), sem emoji de UI
+- [ ] Docs atualizadas quando muda comportamento
+- [ ] Deploy Pages verificado (estático) / build local (React)
