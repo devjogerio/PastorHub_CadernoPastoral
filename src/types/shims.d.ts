@@ -28,9 +28,6 @@ declare module 'react-resizable-panels@2.1.7' {
   export * from 'react-resizable-panels';
 }
 
-declare module 'react-hook-form@7.55.0' {
-  export * from 'react-hook-form';
-}
 
 declare module 'input-otp@1.4.2' {
   export * from 'input-otp';

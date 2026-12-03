@@ -25,6 +25,7 @@ export default defineConfig({
         name: 'PastorHub - Caderno do Pastor', // Nome completo do app
         short_name: 'PastorHub', // Nome curto para tela inicial
         description: 'App para gestão pastoral e sermões com IA', // Descrição
+        lang: 'pt-BR', // Idioma do app
         theme_color: '#ffffff', // Cor do tema (barra de status)
         icons: [
           // Ícones para diferentes tamanhos de tela
@@ -37,6 +38,12 @@ export default defineConfig({
             src: 'pwa-512x512.png',
             sizes: '512x512',
             type: 'image/png',
+          },
+          {
+            src: 'pwa-512x512-maskable.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'maskable',
           },
         ],
       },
