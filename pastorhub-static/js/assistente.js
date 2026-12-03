@@ -40,7 +40,7 @@
   }
 
   function bolhaBot(r) {
-    const rotulo = { llm: 'Resposta do LLM', extrativo: 'Trechos encontrados', 'sem-contexto': 'Sem resultado', 'erro-llm': 'Resultado extrativo' }[r.modo] || '';
+    const rotulo = { llm: 'Resposta do LLM', vetorial: 'Busca vetorial + LLM', extrativo: 'Trechos encontrados', 'sem-contexto': 'Sem resultado', 'erro-llm': 'Resultado extrativo' }[r.modo] || '';
     return '<div class="chat-msg bot">' +
       (rotulo ? '<small class="chat-rotulo">' + rotulo + ' · ' + escapeHtml(r.agente || '') + '</small>' : '') +
       '<div class="chat-texto">' + escapeHtml(r.texto) + '</div>' + fontesHTML(r.fontes) + '</div>';

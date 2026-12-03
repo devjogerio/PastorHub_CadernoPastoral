@@ -46,3 +46,21 @@ describe("Edge Function generateSermonWithAI", () => {
   });
 });
 
+
+import { mensagemDeErro } from "../edgeFunctions";
+
+describe("mensagemDeErro", () => {
+  it("usa a mensagem do corpo da resposta quando disponível", async () => {
+    const error = {
+      message: "Edge Function returned a non-2xx status code",
+      context: {
+        response: { json: async () => ({ error: "Limite diário de gerações atingido." }) },
+      },
+    };
+    await expect(mensagemDeErro(error)).resolves.toBe("Limite diário de gerações atingido.");
+  });
+
+  it("cai para a mensagem genérica quando não há corpo", async () => {
+    await expect(mensagemDeErro(new Error("fetch failed"))).resolves.toBe("fetch failed");
+  });
+});

@@ -14,4 +14,6 @@ export interface Sermon {
   data_pregado: string | null; // Data ISO de quando foi pregado, ou null
   status_pregado: boolean; // Flag indicando se já foi ministrado
   local_pregado: string; // Local onde foi ministrado (opcional)
+  gerado_ia?: boolean; // Conteúdo gerado por IA (guardrail de revisão)
+  revisado_pastor?: boolean | null; // Revisão explícita do pastor concluída
 }

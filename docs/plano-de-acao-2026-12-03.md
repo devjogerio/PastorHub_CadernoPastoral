@@ -56,23 +56,23 @@ Legenda de esforço: P = meio período · M = 1–2 dias · G = 3–5 dias · XG
 
 ## Etapa F1 — IA em produção
 
-### F1.1 `generate-sermon` real (G)
+### F1.1 `generate-sermon` real (G) — [x] código pronto (deploy/secrets pendentes)
 - Implementar `supabase/functions/generate-sermon/index.ts` (base: `.ts.example`): entrada `{texto, tema, tipo, publico, tom}`, prompt por tipo/tom, saída JSON estruturado, timeout, custo logado.
 - Secrets: `OPENAI_API_KEY` etc. via `supabase secrets set`; nada no cliente.
 - **Validação:** `supabase functions serve` + curl; depois app React gerando sermão real.
 - **Aceite:** sermão real nas 5 combinações de tipo × tom; custo/sermão registrado < R$ 0,05 (gpt-4o-mini).
 
-### F1.2 Integração cliente (M)
+### F1.2 Integração cliente (M) — [x] concluído (React + estático, smoke ok)
 - React `SermonGenerator` → chamar Edge (via `supabaseService`), estados loading/erro/retry, fair-use por plano (contagem local + server).
 - Estático `js/ai.js` → mesma Edge.
 - **Validação:** teste e2e manual nos dois alvos; `npm test` com novos testes do serviço.
 
-### F1.3 RAG real (G)
+### F1.3 RAG real (G) — [x] código pronto (migração 0003 + rag-ingest/rag-search + busca híbrida)
 - Extensão pgvector no Supabase; tabela `documentos_chunks(embedding vector(768))`; Edge `rag-ingest` (upload `.md/.pdf` → chunk → embedding) e busca híbrida.
 - Painel admin (estático) passa a enviar para o servidor; OCR assíncrono com fila simples.
 - **Validação:** perguntas no assistente respondem com citações `[1][2]`; busca BM25 (client) continua como fallback offline.
 
-### F1.4 Guardrails (P)
+### F1.4 Guardrails (P) — [x] concluído (banners, marcação, watermark, política no prompt)
 - Revisão obrigatória pelo pastor (banner), watermark no PDF, política de conteúdo no prompt.
 - **Aceite:** nenhum conteúdo sai do app sem revisão explícita.
 

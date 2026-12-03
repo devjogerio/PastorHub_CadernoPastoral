@@ -643,6 +643,17 @@
     const lista = listarDocumentos();
     lista.unshift(doc);
     if (!salvarDocumentos(lista)) throw new Error('Armazenamento local cheio. Remova documentos antigos e tente de novo.');
+
+    /* RAG real: envia o texto para rag-ingest (vetorização no servidor).
+       Best-effort: falha do servidor não desfaz a cópia local (BM25 continua). */
+    if (window.PastorAuth && PastorAuth.configurado()) {
+      PastorAuth.invocarFuncao('rag-ingest', { nome: nome, colecao: doc.colecao, texto: texto })
+        .then(function (r) {
+          if (r.error) console.info('rag-ingest:', r.error.message || r.error);
+          else if (window.toast) toast('Sincronizado com o RAG do servidor (' + (r.data.chunks || 0) + ' trechos).', 'success');
+        })
+        .catch(function () { /* offline: segue só o local */ });
+    }
     return doc;
   }
 
@@ -714,6 +725,19 @@
     return lista.find((a) => a.id === id) || lista[0];
   }
 
+  /* Busca vetorial no servidor (RAG real); null quando indisponível */
+  async function buscarServidor(pergunta, colecoes, k) {
+    if (!window.PastorAuth || !PastorAuth.configurado()) return null;
+    try {
+      const r = await PastorAuth.invocarFuncao('rag-search', { pergunta: pergunta, colecoes: colecoes || null, k: k || 4 });
+      if (r.error) { console.info('rag-search:', r.error.message || r.error); return null; }
+      const f = r.data && r.data.fontes;
+      return f && f.length ? f : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
   /* ---------- Resposta RAG ---------- */
   function extrativo(fontes) {
     return 'Modo extrativo (nenhum LLM configurado para este agente). Os trechos mais relevantes da base são:\n\n' +
@@ -722,8 +746,9 @@
 
   async function responder(agenteId, pergunta, opcoes) {
     const agente = obterAgente(agenteId);
-    const trechos = buscar(pergunta, agente.colecoes, agente.topK || 4);
-    const fontes = trechos.map((t, i) => ({
+    /* busca híbrida: primeiro a vetorial do servidor (RAG real), senão BM25 local */
+    const servidor = await buscarServidor(pergunta, agente.colecoes, agente.topK || 4);
+    const fontes = servidor || buscar(pergunta, agente.colecoes, agente.topK || 4).map((t, i) => ({
       n: i + 1, doc: t.doc.nome, colecao: t.doc.colecao, secao: t.chunk.secao, texto: t.chunk.texto, score: t.score,
     }));
     if (!fontes.length) {

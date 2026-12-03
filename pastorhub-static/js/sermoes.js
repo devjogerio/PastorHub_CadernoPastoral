@@ -117,6 +117,7 @@
             '</div></span>' +
         '</div>' +
         '<div class="item-badges" style="margin-top:.5rem">' +
+          (s.gerado_ia ? '<span class="badge badge-soft-lime">' + icon('sparkles', 'icon-sm') + 'IA' + (s.revisado_pastor ? '' : ' · revisar') + '</span>' : '') +
           '<span class="badge badge-secondary">' + escapeHtml(s.tipo_sermao) + '</span>' +
           '<span class="badge badge-outline">' + escapeHtml(s.publico_alvo) + '</span>' + tags +
         '</div>' +
@@ -151,7 +152,8 @@
         '<div class="field"><label>Tom do Sermão (opcional)</label><select id="gen-tom"><option value="" disabled selected>Selecione o tom</option><option>Encorajador</option><option>Desafiador</option><option>Consolador</option><option>Evangelístico</option><option>Profético</option><option>Pastoral</option></select></div>' +
         '<div class="field"><label>Observações Especiais</label><textarea id="gen-obs" rows="4" placeholder="Ex: Incluir ilustrações sobre família, enfatizar aplicação prática, usar linguagem jovem..."></textarea></div>' +
         '<div class="info-box lime"><div>' + icon('book-open', 'icon-sm') + '</div><div><strong>Dicas para melhores resultados</strong><ul><li>Seja específico no tema central do sermão</li><li>Indique o contexto do público-alvo</li><li>Use as observações para personalizar o conteúdo</li><li>Após gerar, você pode editar e refinar o texto</li><li>A IA é uma ferramenta de auxílio, sempre revise o conteúdo teológico</li></ul></div></div>' +
-        '<div class="info-box yellow">'+icon('alert','icon-sm')+'<div><strong>Integração com OpenAI:</strong> Para usar a geração real com IA, você precisará configurar sua API Key da OpenAI no backend. Por enquanto, este é um protótipo funcional com conteúdo de exemplo.</div></div>',
+        '<div class="info-box yellow">'+icon('alert','icon-sm')+'<div><strong>Geração por IA:</strong> com Supabase configurado, o esboço é gerado de verdade pela Edge Function <code>generate-sermon</code> (limite diário por plano). Sem servidor disponível, o app monta um esboço em modo extrativo local.</div></div>' +
+        '<div class="info-box yellow">'+icon('shield','icon-sm')+'<div><strong>Revisão obrigatória:</strong> todo conteúdo gerado é marcado como gerado por IA e só pode ser pregado ou publicado depois da sua revisão.</div></div>',
       footer:
         '<button class="btn outline" data-action="close-sheet" type="button">Cancelar</button>' +
         '<button class="btn primary" data-action="gerar-sermao" type="button" id="btn-gerar">' + icon('sparkles', 'icon-sm') + 'Gerar Sermão</button>',
@@ -190,10 +192,11 @@
       return;
     }
     const btn = document.getElementById('btn-gerar');
+    const rotuloOriginal = btn.innerHTML;
     btn.disabled = true;
     btn.innerHTML = '<span class="spinner spinner-sm spinner-navy" style="display:inline-block;vertical-align:middle;margin-right:.4rem"></span>Gerando...';
 
-    setTimeout(() => {
+    (async function () {
       const opcoes = {
         texto_biblico: texto,
         tema,
@@ -203,7 +206,35 @@
         titulo: document.getElementById('gen-titulo').value.trim() || null,
         observacoes: document.getElementById('gen-obs').value.trim() || null,
       };
-      const gerado = sermaoGeradoExemplo(opcoes);
+
+      /* 1) geração real via Edge Function (requer Supabase + login) */
+      let gerado = null;
+      let geradoIA = false;
+      try {
+        if (!window.PastorAuth || !PastorAuth.configurado()) throw new Error('SUPABASE_OFF');
+        const r = await PastorAuth.invocarFuncao('generate-sermon', opcoes);
+        if (r.error) throw new Error(r.error.message || String(r.error));
+        if (!r.data || !r.data.sermon) throw new Error('Resposta inesperada da geração.');
+        gerado = r.data.sermon;
+        geradoIA = true;
+        if (r.data.limite) {
+          console.info('generate-sermon limite:', r.data.limite.usado + '/' + r.data.limite.max,
+            'custo R$ ' + r.data.custo_brl);
+        }
+      } catch (e) {
+        /* 2) fallback extrativo (sem LLM) quando o servidor não está disponível */
+        const indisponivel = /SUPABASE_OFF|404|not found|não configurado/i.test(e.message || '');
+        if (!indisponivel) {
+          btn.disabled = false;
+          btn.innerHTML = rotuloOriginal;
+          toast(e.message || 'Erro ao gerar sermão. Tente novamente.', 'error');
+          return;
+        }
+        gerado = sermaoGeradoExemplo(opcoes);
+        toast('IA indisponível — esboço montado em modo extrativo local.', 'info');
+      }
+
+      try {
       const sermao = {
         id: uid(),
         titulo: gerado.titulo,
@@ -218,17 +249,32 @@
         data_pregado: null,
         status_pregado: false,
         local_pregado: '',
+        gerado_ia: geradoIA,
       };
       Storage.addSermao(sermao);
       closeSheet();
-      toast(Storage.isOnline() ? 'Sermão gerado com sucesso!' : 'Sermão salvo localmente!', 'success');
+      toast(geradoIA ? 'Sermão gerado — revise antes de pregar.' : 'Sermão salvo localmente!', 'success');
       App.rerender();
-    }, 2000);
+      } catch (err) {
+        btn.disabled = false;
+        btn.innerHTML = rotuloOriginal;
+        toast(err.message || 'Erro ao salvar o sermão.', 'error');
+      }
+    })();
   };
 
   /* =========================================================
      Sheet: Editar / Visualizar Sermão
      ========================================================= */
+  Actions['revisar-sermao'] = function (el) {
+    const id = el.dataset.id;
+    Storage.updateSermao(id, { revisado_pastor: true });
+    const box = document.getElementById('ed-revisao');
+    if (box) box.remove();
+    toast('Revisão registrada.', 'success');
+    App.rerender();
+  };
+
   Actions['editar-sermao'] = function (el) {
     const id = el.dataset.id;
     const s = Storage.getSermoes().find((x) => x.id === id);
@@ -252,7 +298,13 @@
     const edTabs = document.getElementById('ed-tabs');
 
     function abaView() {
+      const pendente = s.gerado_ia && !s.revisado_pastor;
       edBody.innerHTML =
+        (pendente
+          ? '<div class="info-box yellow" id="ed-revisao" style="margin-bottom:.8rem">' + icon('shield', 'icon-sm') +
+            '<div><strong>Gerado por IA — revisão obrigatória.</strong> Revise o conteúdo teológico antes de pregar ou publicar. ' +
+            '<button class="btn outline" style="margin-top:.4rem" data-action="revisar-sermao" data-id="' + s.id + '" type="button">' + icon('check', 'icon-sm') + 'Marcar como revisado</button></div></div>'
+          : '') +
         '<div class="sermon-view-head">' +
           '<h2>' + escapeHtml(s.titulo) + '</h2>' +
           '<p class="ref">' + escapeHtml(s.texto_biblico) + '</p>' +
@@ -456,7 +508,7 @@ footer { margin-top: 2rem; border-top: 1px solid #ddd; padding-top: .8rem; font-
 <div class="tags">Tags: ${(s.tags || []).map((t) => '#' + escapeHtml(t)).join(', ')}</div>
 <hr>
 ${window.sanitizeHtml ? window.sanitizeHtml(s.conteudo_html) : escapeHtml(s.conteudo_html)}
-<footer>Gerado por PastorHub - Caderno do Pastor<br>Criado em: ${fmtDateBR(s.data_criacao)}${s.status_pregado ? '<br><span class="pregado">Pregado em ' + fmtDateBR(s.data_pregado) + (s.local_pregado ? ' - ' + escapeHtml(s.local_pregado) : '') + '</span>' : ''}</footer>
+<footer>Gerado por PastorHub - Caderno do Pastor<br>Criado em: ${fmtDateBR(s.data_criacao)}${s.gerado_ia ? '<br><strong>Conteúdo gerado com apoio de IA — ' + (s.revisado_pastor ? 'revisado pelo pastor' : 'aguardando revisão do pastor') + '</strong>' : ''}${s.status_pregado ? '<br><span class="pregado">Pregado em ' + fmtDateBR(s.data_pregado) + (s.local_pregado ? ' - ' + escapeHtml(s.local_pregado) : '') + '</span>' : ''}</footer>
 </body></html>`;
   }
 
@@ -484,6 +536,7 @@ ${window.sanitizeHtml ? window.sanitizeHtml(s.conteudo_html) : escapeHtml(s.cont
     txt += fina + '\n';
     txt += 'Gerado por PastorHub • Caderno do Pastor\n';
     txt += 'Data de criação: ' + fmtDateBR(s.data_criacao) + '\n';
+    if (s.gerado_ia) txt += 'Gerado com apoio de IA - ' + (s.revisado_pastor ? 'revisado pelo pastor' : 'revisao pendente') + '\n';
     txt += linha + '\n';
 
     try {

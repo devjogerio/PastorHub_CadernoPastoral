@@ -11,7 +11,7 @@ import {
   SelectValue,
 } from "./ui/select";
 import { SheetHeader, SheetTitle, SheetDescription, SheetFooter } from "./ui/sheet";
-import { Save, X, Calendar, MapPin, Tag, BookOpen, Copy, Share2 , Check, Lightbulb, FileText} from "lucide-react";
+import { Save, X, Calendar, MapPin, Tag, BookOpen, Copy, Share2 , Check, Lightbulb, FileText, AlertTriangle} from "lucide-react";
 import { Badge } from "./ui/badge";
 import { Separator } from "./ui/separator";
 import { Switch } from "./ui/switch";
@@ -80,6 +80,29 @@ export function SermonEditor({ sermon, onSave, onCancel }: SermonEditorProps) {
           {editedSermon.titulo}
         </SheetDescription>
       </SheetHeader>
+
+      {/* Guardrail: conteúdo gerado por IA exige revisão explícita do pastor */}
+      {editedSermon.gerado_ia && !editedSermon.revisado_pastor && (
+        <div
+          role="alert"
+          className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm dark:bg-amber-950/30"
+        >
+          <span className="flex items-center gap-2 text-amber-800 dark:text-amber-300">
+            <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
+            Gerado por IA — revise antes de pregar ou publicar.
+          </span>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              setEditedSermon(prev => ({ ...prev, revisado_pastor: true }));
+              toast.success("Revisão registrada");
+            }}
+          >
+            <Check className="h-4 w-4 mr-1" aria-hidden="true" />Marcar como revisado
+          </Button>
+        </div>
+      )}
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="mt-4">
         <TabsList className="grid w-full grid-cols-3">

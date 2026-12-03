@@ -14,6 +14,8 @@ import { SheetHeader, SheetTitle, SheetDescription, SheetFooter } from "./ui/she
 import { Sparkles, Loader2, BookOpen , AlertTriangle} from "lucide-react";
 import { toast } from "sonner@2.0.3";
 import type { Sermon } from "../types";
+import { isSupabaseConfigured } from "../lib/supabase";
+import { SupabaseService } from "../lib/supabaseService";
 
 interface SermonGeneratorProps {
   onSermonCreated: (sermon: Sermon) => void;
@@ -22,6 +24,7 @@ interface SermonGeneratorProps {
 
 export function SermonGenerator({ onSermonCreated, onCancel }: SermonGeneratorProps) {
   const [loading, setLoading] = useState(false);
+  const [erro, setErro] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     titulo: "",
     texto_biblico: "",
@@ -44,183 +47,78 @@ export function SermonGenerator({ onSermonCreated, onCancel }: SermonGeneratorPr
     }
 
     setLoading(true);
+    setErro(null);
 
     try {
-      // System prompt otimizado para sermões
-      const systemPrompt = `Você é um assistente teológico sábio e experiente, especializado em hermenêutica bíblica e homilética reformada. 
-Sua tarefa é criar esboços de sermões estruturados, fiéis às escrituras, biblicamente sólidos e inspiradores.
-Use linguagem pastoral acessível, mas teologicamente profunda.`;
+      if (!isSupabaseConfigured()) throw new Error("SUPABASE_OFF");
 
-      // User prompt personalizado
-      const userPrompt = `Crie um esboço completo de sermão ${formData.tipo_sermao} baseado em ${formData.texto_biblico} com o tema "${formData.tema}".
-
-Público-alvo: ${formData.publico_alvo}
-Tom desejado: ${formData.tom || "encorajador e pastoral"}
-${formData.observacoes ? `Observações especiais: ${formData.observacoes}` : ""}
-
-Estruture o sermão da seguinte forma:
-
-**TÍTULO**: Crie um título impactante e relevante
-
-**TEXTO BÍBLICO**: ${formData.texto_biblico}
-
-**INTRODUÇÃO**:
-- Comece com uma ilustração contemporânea ou histórica relevante
-- Contextualize o texto bíblico (autor, audiência, contexto histórico)
-- Apresente o tema central de forma clara
-
-**DESENVOLVIMENTO** (3 pontos principais):
-
-**I. [Primeiro Ponto Principal]**
-   - Exposição do texto bíblico
-   - Referências cruzadas relevantes
-   - Aplicação prática
-   - Ilustração contextualizada
-
-**II. [Segundo Ponto Principal]**
-   - Exposição do texto bíblico
-   - Referências cruzadas relevantes
-   - Aplicação prática
-   - Ilustração contextualizada
-
-**III. [Terceiro Ponto Principal]**
-   - Exposição do texto bíblico
-   - Referências cruzadas relevantes
-   - Aplicação prática
-   - Ilustração contextualizada
-
-**CONCLUSÃO**:
-- Recapitule os pontos principais
-- Faça um apelo prático e transformador
-- Termine com esperança e encorajamento
-
-**REFERÊNCIAS BÍBLICAS ADICIONAIS**:
-Liste 5-7 textos relacionados para aprofundamento
-
-Use formatação HTML simples (h2, h3, p, strong, em, ul, li) para estruturar o conteúdo.`;
-
-      // NOTA: Para integração real com OpenAI, você precisará:
-      // 1. Configurar a API Key no backend (Supabase Edge Functions ou similar)
-      // 2. Fazer a chamada para o backend que então chamará a OpenAI
-      // 3. Nunca expor a API Key no frontend
-      
-      // Simulação de chamada à API (substituir por chamada real)
-      const response = await simulateOpenAICall(systemPrompt, userPrompt);
-
-      // Criar objeto do sermão
-      const newSermon: Sermon = {
-        id: Date.now().toString(),
-        titulo: formData.titulo || extractTitleFromResponse(response),
+      // Geração real via Edge Function generate-sermon (fair-use por plano)
+      const gerado = await SupabaseService.generateSermonWithAI({
+        titulo: formData.titulo || undefined,
         texto_biblico: formData.texto_biblico,
         tema: formData.tema,
         publico_alvo: formData.publico_alvo,
         tipo_sermao: formData.tipo_sermao,
-        conteudo_html: response,
-        conteudo_plain: stripHtml(response),
-        tags: generateTags(formData.tema, formData.texto_biblico),
-        data_criacao: new Date().toISOString().split('T')[0],
-        data_pregado: null,
-        status_pregado: false,
-        local_pregado: "",
-      };
+        tom: formData.tom || undefined,
+        observacoes: formData.observacoes || undefined,
+      });
 
-      onSermonCreated(newSermon);
-      toast.success("Sermão gerado com sucesso!");
+      onSermonCreated({ ...gerado, gerado_ia: true });
+      toast.success("Sermão gerado — revise antes de pregar.");
     } catch (error) {
-      console.error("Erro ao gerar sermão:", error);
-      toast.error("Erro ao gerar sermão. Tente novamente.");
+      const msg = error instanceof Error ? error.message : String(error);
+      const indisponivel = msg === "SUPABASE_OFF" || /404|not found|não configurado/i.test(msg);
+
+      if (indisponivel) {
+        // Fallback extrativo (sem LLM): esboço local com o que foi pedido
+        const html = esbocoExtrativo(formData);
+        onSermonCreated({
+          id: Date.now().toString(),
+          titulo: formData.titulo || extractTitleFromResponse(html),
+          texto_biblico: formData.texto_biblico,
+          tema: formData.tema,
+          publico_alvo: formData.publico_alvo,
+          tipo_sermao: formData.tipo_sermao,
+          conteudo_html: html,
+          conteudo_plain: stripHtml(html),
+          tags: generateTags(formData.tema, formData.texto_biblico),
+          data_criacao: new Date().toISOString().split("T")[0],
+          data_pregado: null,
+          status_pregado: false,
+          local_pregado: "",
+          gerado_ia: false,
+        });
+        toast.info("IA indisponível — esboço montado em modo extrativo local.");
+      } else {
+        console.error("Erro ao gerar sermão:", error);
+        setErro(msg || "Erro ao gerar sermão.");
+        toast.error("Erro ao gerar sermão. Tente novamente.");
+      }
     } finally {
       setLoading(false);
     }
   };
 
-  // Função para simular chamada à OpenAI (SUBSTITUIR por chamada real)
-  const simulateOpenAICall = async (systemPrompt: string, userPrompt: string): Promise<string> => {
-    // Simula delay da API
-    await new Promise(resolve => setTimeout(resolve, 2000));
-
-    // Retorna um sermão de exemplo formatado
-    return `<h2>A Fé Que Transforma Montanhas</h2>
-
-<p><strong>Texto Bíblico:</strong> ${formData.texto_biblico}</p>
-
+  /* Esboço extrativo local (sem LLM) usado quando a Edge Function está fora do ar */
+  const esbocoExtrativo = (d: typeof formData): string => {
+    const tom = (d.tom || "pastoral").toLowerCase();
+    return `<h2>${d.titulo || escapeAttr(d.tema)}</h2>
+<p><strong>Texto bíblico:</strong> ${escapeAttr(d.texto_biblico)}</p>
 <h3>Introdução</h3>
-<p>Em uma época marcada por incertezas e desafios aparentemente intransponíveis, Jesus nos convida a uma jornada de fé extraordinária. O texto de hoje nos revela não apenas o poder da fé, mas sua natureza transformadora que pode literalmente mover montanhas em nossas vidas.</p>
-
-<p>No contexto bíblico, Jesus havia acabado de amaldiçoar uma figueira, demonstrando seu poder sobre a criação. Os discípulos, admirados, questionaram como aquilo aconteceu. A resposta de Jesus vai muito além do milagre observado - Ele nos ensina sobre o princípio fundamental da fé que opera maravilhas.</p>
-
-<h3>I. A Natureza da Fé Genuína</h3>
-<p>A fé bíblica não é um sentimento vago ou esperança ingênua. É uma confiança sólida, fundamentada no caráter e nas promessas de Deus. Jesus nos ensina que a fé genuína tem características específicas:</p>
-
-<ul>
-<li><strong>É direcionada a Deus:</strong> "Tende fé em Deus" - não em nós mesmos ou em circunstâncias</li>
-<li><strong>É ativa e declarativa:</strong> "Diga a este monte" - a fé se expressa em palavras e ações</li>
-<li><strong>É livre de dúvidas:</strong> "E não duvidar no coração" - confiança total no poder de Deus</li>
-</ul>
-
-<p><em>Referências cruzadas: Hebreus 11:1, Tiago 1:6-8, Romanos 10:17</em></p>
-
-<p><strong>Aplicação:</strong> Em que áreas de sua vida você tem colocado sua confiança? Sua fé está ancorada no caráter imutável de Deus ou nas circunstâncias mutáveis?</p>
-
-<p><strong>Ilustração:</strong> Como um alpinista confia na segurança de sua corda para escalar, nossa fé deve estar firmemente ancorada em Deus, permitindo-nos enfrentar as "escaladas" mais desafiadoras da vida.</p>
-
-<h3>II. O Poder da Oração com Fé</h3>
-<p>Jesus conecta diretamente a fé com a oração. Não são elementos separados, mas intimamente entrelaçados. A oração é o veículo através do qual nossa fé é expressa e ativada.</p>
-
-<ul>
-<li><strong>Oração específica:</strong> "Tudo quanto em oração pedirdes" - seja específico em suas petições</li>
-<li><strong>Expectativa confiante:</strong> "Crede que recebestes" - ore com a certeza de que Deus ouve e responde</li>
-<li><strong>Tempo presente da fé:</strong> A fé opera no presente, não apenas no futuro</li>
-</ul>
-
-<p><em>Referências cruzadas: Filipenses 4:6-7, 1 João 5:14-15, Mateus 7:7-11</em></p>
-
-<p><strong>Aplicação:</strong> Suas orações refletem fé genuína ou mera repetição de palavras? Você ora esperando resposta ou apenas cumprindo um ritual?</p>
-
-<p><strong>Ilustração:</strong> Um agricultor que planta sementes demonstra fé na colheita futura. Ele não espera ver os frutos imediatamente, mas age com a certeza de que a semente germinará. Nossa oração deve ter essa mesma qualidade de fé.</p>
-
-<h3>III. Removendo as Montanhas da Vida</h3>
-<p>As "montanhas" em nossas vidas representam obstáculos aparentemente impossíveis: crises, relacionamentos quebrados, desafios financeiros, enfermidades, ou barreiras espirituais. Jesus nos assegura que a fé tem poder para remover esses obstáculos.</p>
-
-<ul>
-<li><strong>Identificação:</strong> Reconheça qual é a "montanha" em sua vida</li>
-<li><strong>Confrontação:</strong> Não ignore o problema, mas enfrente-o com fé</li>
-<li><strong>Declaração:</strong> Fale à montanha com autoridade baseada nas promessas de Deus</li>
-<li><strong>Persistência:</strong> Mantenha sua fé mesmo quando a resposta demora</li>
-</ul>
-
-<p><em>Referências cruzadas: 2 Coríntios 5:7, Isaías 40:31, Salmo 121:1-2</em></p>
-
-<p><strong>Aplicação:</strong> Qual montanha você precisa confrontar hoje com fé? Que passo de fé Deus está pedindo que você dê?</p>
-
-<p><strong>Ilustração:</strong> A história de David e Golias nos mostra que quando enfrentamos nossos gigantes com fé em Deus, o impossível se torna possível. David não focou no tamanho do gigante, mas no poder do Deus a quem servia.</p>
-
+<p>Este esboço foi montado em <em>modo extrativo</em> (sem inteligência artificial), partindo de ${escapeAttr(d.texto_biblico)} com o tema <strong>${escapeAttr(d.tema)}</strong>, para ${escapeAttr(d.publico_alvo)}, em tom ${escapeAttr(tom)}.</p>
+<h3>I. O Que a Palavra Diz</h3>
+<p>Leia o texto no contexto original e anote os elementos-chave da passagem (autor, destinatários, situação).</p>
+<h3>II. Aplicação Para Hoje</h3>
+<ul><li>Relacione o texto com a realidade de ${escapeAttr(d.publico_alvo)}</li><li>Defina uma prática concreta para a semana</li></ul>
 <h3>Conclusão</h3>
-<p>Jesus nos convida hoje a uma fé que não apenas crê em teoria, mas age em poder. Uma fé que não é abalada pelas circunstâncias porque está fundamentada em quem Deus é. Uma fé que ora com expectativa, crendo que Deus é poderoso para fazer infinitamente mais do que pedimos ou pensamos.</p>
-
-<p>As montanhas em sua vida não precisam ser permanentes. Com fé em Deus, oração perseverante e obediência à Sua palavra, você verá essas barreiras sendo removidas. Não pela sua força, mas pelo poder de Deus operando através da sua fé.</p>
-
-<p><strong>Apelo Prático:</strong></p>
-<ul>
-<li>Esta semana, identifique uma "montanha" em sua vida e comece a orar especificamente sobre ela</li>
-<li>Declare diariamente as promessas de Deus sobre sua situação</li>
-<li>Dê um passo de fé prático, mesmo que pequeno, na direção da vitória</li>
-<li>Compartilhe com alguém de confiança para que orem com você</li>
-</ul>
-
-<p>Lembre-se: a fé não é ausência de dúvidas, mas a escolha de confiar em Deus apesar delas. Hoje, faça essa escolha e veja Deus mover montanhas em sua vida!</p>
-
-<h3>Referências Bíblicas Adicionais para Estudo</h3>
-<ul>
-<li>Hebreus 11:1-6 - A galeria da fé</li>
-<li>Tiago 2:14-26 - Fé e obras</li>
-<li>Mateus 17:20 - Fé como grão de mostarda</li>
-<li>Romanos 4:18-21 - A fé de Abraão</li>
-<li>2 Coríntios 4:13 - O espírito de fé</li>
-<li>1 Pedro 1:6-9 - Fé provada</li>
-<li>Efésios 6:16 - O escudo da fé</li>
-</ul>`;
+<p>Encerre retomando o tema central e concluindo em oração.</p>
+<h3>Referências para Estudo</h3>
+<ul><li>Referências cruzadas do texto principal (complete após estudo)</li></ul>
+${d.observacoes ? `<h3>Observações do pastor</h3><p>${escapeAttr(d.observacoes)}</p>` : ""}`;
   };
+
+  const escapeAttr = (v: string): string =>
+    String(v).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c] || c));
 
   const extractTitleFromResponse = (html: string): string => {
     const match = html.match(/<h2>(.*?)<\/h2>/);
@@ -381,12 +279,24 @@ Use formatação HTML simples (h2, h3, p, strong, em, ul, li) para estruturar o 
           </ul>
         </div>
 
-        {/* Nota sobre API */}
-        <div className="bg-yellow-50 dark:bg-yellow-950/20 rounded-lg p-4 space-y-2 border border-yellow-200 dark:border-yellow-900">
-          <p className="text-sm flex items-center gap-2"><AlertTriangle className="h-4 w-4" aria-hidden="true" />Integração com OpenAI</p>
+        {erro && (
+          <div role="alert" className="bg-red-50 dark:bg-red-950/20 rounded-lg p-4 space-y-1 border border-red-200 dark:border-red-900">
+            <p className="text-sm flex items-center gap-2 font-medium text-red-700 dark:text-red-400">
+              <AlertTriangle className="h-4 w-4" aria-hidden="true" />Não foi possível gerar
+            </p>
+            <p className="text-xs text-red-700/90 dark:text-red-400/90">{erro}</p>
+            <p className="text-xs text-muted-foreground">Use o botão “Tentar novamente” — a requisição é reenviada com os mesmos campos.</p>
+          </div>
+        )}
+
+        {/* Guardrail: conteúdo gerado por IA exige revisão do pastor */}
+        <div className="bg-amber-50 dark:bg-amber-950/20 rounded-lg p-4 space-y-1 border border-amber-200 dark:border-amber-900">
+          <p className="text-sm flex items-center gap-2 font-medium">
+            <AlertTriangle className="h-4 w-4 text-amber-600" aria-hidden="true" />Revisão obrigatória
+          </p>
           <p className="text-xs text-muted-foreground">
-            Para usar a geração real com IA, você precisará configurar sua API Key da OpenAI no backend.
-            Por enquanto, este é um protótipo funcional com conteúdo de exemplo.
+            Todo conteúdo gerado é marcado como <strong>gerado por IA</strong> e só pode ser pregado ou
+            publicado depois da sua revisão. Nada sai do app sem revisão explícita.
           </p>
         </div>
       </div>
@@ -408,7 +318,7 @@ Use formatação HTML simples (h2, h3, p, strong, em, ul, li) para estruturar o 
           ) : (
             <>
               <Sparkles className="w-4 h-4 mr-2" />
-              Gerar Sermão
+              {erro ? "Tentar novamente" : "Gerar Sermão"}
             </>
           )}
         </Button>
