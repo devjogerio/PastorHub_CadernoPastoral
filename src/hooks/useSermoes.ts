@@ -1,11 +1,13 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { SupabaseService } from '../lib/supabaseService';
 import { OfflineStorage, EVENTO_OFFLINE_PRONTO } from '../lib/offlineStorage';
+import { SermoesRepo } from '../lib/sermoesSync';
 import type { Sermon } from '../types';
 import { toast } from 'sonner@2.0.3';
 
 /**
- * Hook principal para gerenciamento de sermões (online/offline) com paginação opcional
+ * Hook principal para gerenciamento de sermões (online/offline) com paginação opcional.
+ * A persistência vive em `lib/sermoesSync.ts` (SermoesRepo); aqui fica só o estado de UI.
  */
 export function useSermoes(
   isAuthenticated: boolean,
@@ -34,7 +36,6 @@ export function useSermoes(
 
       try {
         if (useSupabase) {
-          // Em modo online: paginação
           const nextPage = opts?.reset ? 1 : page;
           const data = await SupabaseService.getSermoes({
             limit,
@@ -107,36 +108,12 @@ export function useSermoes(
   const createSermao = useCallback(
     async (sermon: Omit<Sermon, 'id'>) => {
       try {
-        if (useSupabase) {
-          // Criar no Supabase
-          const newSermon = await SupabaseService.createSermao(sermon);
-          setSermoes((prev) => [newSermon, ...prev]);
-
-          // Atualizar localStorage
-          OfflineStorage.addSermao(newSermon);
-
-          toast.success('Sermão criado com sucesso!');
-          return newSermon;
-        } else {
-          // Criar localmente
-          const newSermon: Sermon = {
-            ...sermon,
-            id: Date.now().toString(),
-          } as Sermon;
-
-          setSermoes((prev) => [newSermon, ...prev]);
-          OfflineStorage.addSermao(newSermon);
-
-          // Adicionar à fila de sincronização
-          OfflineStorage.addToSyncQueue({
-            id: newSermon.id,
-            type: 'create',
-            data: newSermon,
-          });
-
-          toast.success('Sermão salvo localmente!');
-          return newSermon;
-        }
+        const novo = await SermoesRepo.criar(sermon, useSupabase);
+        setSermoes((prev) => [novo, ...prev]);
+        toast.success(
+          useSupabase ? 'Sermão criado com sucesso!' : 'Sermão salvo localmente!'
+        );
+        return novo;
       } catch (error) {
         console.error('Erro ao criar sermão:', error);
         toast.error('Erro ao criar sermão');
@@ -150,32 +127,16 @@ export function useSermoes(
   const updateSermao = useCallback(
     async (id: string, updates: Partial<Sermon>) => {
       try {
-        if (useSupabase) {
-          // Atualizar no Supabase
-          const updated = await SupabaseService.updateSermao(id, updates);
-          setSermoes((prev) => prev.map((s) => (s.id === id ? updated : s)));
-
-          // Atualizar localStorage
-          OfflineStorage.updateSermao(id, updates);
-
-          toast.success('Sermão atualizado!');
-          return updated;
-        } else {
-          // Atualizar localmente
-          setSermoes((prev) =>
-            prev.map((s) => (s.id === id ? { ...s, ...updates } : s))
-          );
-          OfflineStorage.updateSermao(id, updates);
-
-          // Adicionar à fila de sincronização
-          OfflineStorage.addToSyncQueue({
-            id,
-            type: 'update',
-            data: updates,
-          });
-
-          toast.success('Sermão atualizado localmente!');
-        }
+        const atualizado = await SermoesRepo.atualizar(id, updates, useSupabase);
+        setSermoes((prev) =>
+          prev.map((s) =>
+            s.id === id ? (atualizado ?? { ...s, ...updates }) : s
+          )
+        );
+        toast.success(
+          useSupabase ? 'Sermão atualizado!' : 'Sermão atualizado localmente!'
+        );
+        return atualizado;
       } catch (error) {
         console.error('Erro ao atualizar sermão:', error);
         toast.error('Erro ao atualizar sermão');
@@ -189,29 +150,11 @@ export function useSermoes(
   const deleteSermao = useCallback(
     async (id: string) => {
       try {
-        if (useSupabase) {
-          // Deletar no Supabase
-          await SupabaseService.deleteSermao(id);
-          setSermoes((prev) => prev.filter((s) => s.id !== id));
-
-          // Deletar do localStorage
-          OfflineStorage.deleteSermao(id);
-
-          toast.success('Sermão excluído!');
-        } else {
-          // Deletar localmente
-          setSermoes((prev) => prev.filter((s) => s.id !== id));
-          OfflineStorage.deleteSermao(id);
-
-          // Adicionar à fila de sincronização
-          OfflineStorage.addToSyncQueue({
-            id,
-            type: 'delete',
-            data: null,
-          });
-
-          toast.success('Sermão excluído localmente!');
-        }
+        await SermoesRepo.deletar(id, useSupabase);
+        setSermoes((prev) => prev.filter((s) => s.id !== id));
+        toast.success(
+          useSupabase ? 'Sermão excluído!' : 'Sermão excluído localmente!'
+        );
       } catch (error) {
         console.error('Erro ao deletar sermão:', error);
         toast.error('Erro ao deletar sermão');
@@ -247,34 +190,16 @@ export function useSermoes(
       return;
     }
 
-    const queue = OfflineStorage.getSyncQueue();
-    if (queue.length === 0) {
+    const fila = OfflineStorage.getSyncQueue();
+    if (fila.length === 0) {
       return;
     }
 
     setSyncing(true);
-    toast.info(`Sincronizando ${queue.length} alterações...`);
+    toast.info(`Sincronizando ${fila.length} alterações...`);
 
     try {
-      for (const action of queue) {
-        switch (action.type) {
-          case 'create':
-            await SupabaseService.createSermao(action.data);
-            break;
-          case 'update':
-            await SupabaseService.updateSermao(action.id, action.data);
-            break;
-          case 'delete':
-            await SupabaseService.deleteSermao(action.id);
-            break;
-        }
-        // Remove cada ação já sincronizada para não reprocessar em caso de falha parcial
-        OfflineStorage.removeFromSyncQueue(action.id);
-      }
-
-      // Limpar fila após sincronização bem-sucedida
-      OfflineStorage.clearSyncQueue();
-      OfflineStorage.setLastSync();
+      await SermoesRepo.processarFila();
 
       // Recarregar dados reiniciando paginação
       await loadSermoes({ reset: true });

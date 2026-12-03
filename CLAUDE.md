@@ -346,6 +346,7 @@ D:\PastoralApp-main\
 │   └── README.md
 ├── android/                   # projeto Capacitor (recursos nativos)
 ├── docs/                      # documentação de produto/processo (Guidelines.md = stub de regras)
+├── figma-project/             # assets visuais importados do Figma — referência de design; NÃO é deployado nem parte dos dois apps
 ├── tools/                     # check-static.mjs, test.mjs
 ├── .github/workflows/         # ci.yml, pages.yml, commitlint.yml
 ├── CLAUDE.md                  # este arquivo
