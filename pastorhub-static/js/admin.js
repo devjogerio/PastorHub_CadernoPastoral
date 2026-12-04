@@ -9,6 +9,7 @@
   const Actions = (window.Actions = window.Actions || {});
 
   const esc = window.escapeHtml;
+  const DB = window.ADMIN_DB;
 
   const initials = (n) => String(n || 'P').split(' ').filter(Boolean).map((x) => x[0]).join('').toUpperCase().slice(0, 2);
 
