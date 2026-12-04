@@ -16,8 +16,8 @@ import {
 } from "../lib/supabase/auth";
 
 /** Documentos públicos de LGPD (publicados no GitHub Pages). */
-export const URL_TERMOS = "https://devjogerio.github.io/PastorHub_CadernoPastoral/pastorhub-static/docs/termos-de-uso.html";
-export const URL_PRIVACIDADE = "https://devjogerio.github.io/PastorHub_CadernoPastoral/pastorhub-static/docs/politica-privacidade.html";
+export const URL_TERMOS = "https://devjogerio.github.io/PastorHub_CadernoPastoral/docs/termos-de-uso.html";
+export const URL_PRIVACIDADE = "https://devjogerio.github.io/PastorHub_CadernoPastoral/docs/politica-privacidade.html";
 
 interface AuthProps {
   onAuthSuccess?: () => void;
