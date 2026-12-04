@@ -58,6 +58,9 @@ function json(req: Request, corpo: unknown, status = 200): Response {
   return new Response(JSON.stringify(corpo), { status, headers: cabecalhos(req) });
 }
 
+/** Resposta já vinculada ao Request atual (CORS correto sem repetir `req`). */
+type Responder = (corpo: unknown, status?: number) => Response;
+
 /* ------------------------------------------------------------ helpers ---- */
 function wppConfigurado(): boolean {
   return Boolean(WPP_URL && WPP_SECRET);
@@ -256,14 +259,14 @@ function templatesPadrao() {
 }
 
 /* ------------------------------------------------------------ ações ------ */
-async function acaoStatus(): Promise<Response> {
+async function acaoStatus(resp: Responder): Promise<Response> {
   if (!wppConfigurado()) {
-    return json({ ok: false, configurado: false, status: "nao-configurado", sessao: WPP_SESSION });
+    return resp({ ok: false, configurado: false, status: "nao-configurado", sessao: WPP_SESSION });
   }
   try {
     const r = await wpp("/status-session");
     const status = String(r.corpo?.status || "desconhecido");
-    return json({
+    return resp({
       ok: true,
       configurado: true,
       status,
@@ -272,22 +275,22 @@ async function acaoStatus(): Promise<Response> {
       sessao: WPP_SESSION,
     });
   } catch (e) {
-    return json({ ok: false, configurado: true, status: "offline", erro: String((e as Error).message || e) });
+    return resp({ ok: false, configurado: true, status: "offline", erro: String((e as Error).message || e) });
   }
 }
 
-async function acaoQr(): Promise<Response> {
-  if (!wppConfigurado()) return json({ ok: false, erro: "WPPConnect não configurado no servidor." }, 503);
+async function acaoQr(resp: Responder): Promise<Response> {
+  if (!wppConfigurado()) return resp({ ok: false, erro: "WPPConnect não configurado no servidor." }, 503);
   try {
     const r = await wppQr();
-    return json({ ok: r.ok, status: r.corpo?.status || (r.qrcode ? "qrcode" : ""), qrcode: r.qrcode });
+    return resp({ ok: r.ok, status: r.corpo?.status || (r.qrcode ? "qrcode" : ""), qrcode: r.qrcode });
   } catch (e) {
-    return json({ ok: false, erro: String((e as Error).message || e) }, 502);
+    return resp({ ok: false, erro: String((e as Error).message || e) }, 502);
   }
 }
 
-async function acaoIniciar(): Promise<Response> {
-  if (!wppConfigurado()) return json({ ok: false, erro: "WPPConnect não configurado no servidor." }, 503);
+async function acaoIniciar(resp: Responder): Promise<Response> {
+  if (!wppConfigurado()) return resp({ ok: false, erro: "WPPConnect não configurado no servidor." }, 503);
   const webhook = WEBHOOK_SECRET
     ? `${SUPABASE_URL}/functions/v1/whatsapp-webhook?token=${encodeURIComponent(WEBHOOK_SECRET)}`
     : undefined;
@@ -296,7 +299,7 @@ async function acaoIniciar(): Promise<Response> {
       method: "POST",
       body: webhook ? { webhook, waitQrCode: true } : { waitQrCode: true },
     });
-    return json({
+    return resp({
       ok: r.ok,
       status: r.corpo?.status || "",
       qrcode: qrDataUrl(r.corpo?.qrcode || r.corpo?.urlcode),
@@ -304,17 +307,17 @@ async function acaoIniciar(): Promise<Response> {
       erro: r.ok ? undefined : (r.corpo?.message || `HTTP ${r.status}`),
     });
   } catch (e) {
-    return json({ ok: false, erro: String((e as Error).message || e) }, 502);
+    return resp({ ok: false, erro: String((e as Error).message || e) }, 502);
   }
 }
 
-async function acaoDesconectar(): Promise<Response> {
-  if (!wppConfigurado()) return json({ ok: false, erro: "WPPConnect não configurado no servidor." }, 503);
+async function acaoDesconectar(resp: Responder): Promise<Response> {
+  if (!wppConfigurado()) return resp({ ok: false, erro: "WPPConnect não configurado no servidor." }, 503);
   try {
     const r = await wpp("/close-session", { method: "POST" });
-    return json({ ok: r.ok, status: r.corpo?.status || "closed" });
+    return resp({ ok: r.ok, status: r.corpo?.status || "closed" });
   } catch (e) {
-    return json({ ok: false, erro: String((e as Error).message || e) }, 502);
+    return resp({ ok: false, erro: String((e as Error).message || e) }, 502);
   }
 }
 
@@ -327,27 +330,27 @@ interface EnviarBody {
   idempotencyKey?: string;
 }
 
-async function acaoEnviar(auth: any, body: EnviarBody): Promise<Response> {
+async function acaoEnviar(resp: Responder, auth: any, body: EnviarBody): Promise<Response> {
   const telefone = normalizarTelefone(body.telefone);
   const mensagem = String(body.mensagem || "").trim();
-  if (!telefone) return json({ ok: false, erro: "Telefone inválido. Use DDD + número (ex.: 11 98765-4321)." }, 400);
-  if (mensagem.length < 5) return json({ ok: false, erro: "Mensagem vazia ou muito curta." }, 400);
-  if (mensagem.length > 4096) return json({ ok: false, erro: "Mensagem acima de 4096 caracteres." }, 413);
+  if (!telefone) return resp({ ok: false, erro: "Telefone inválido. Use DDD + número (ex.: 11 98765-4321)." }, 400);
+  if (mensagem.length < 5) return resp({ ok: false, erro: "Mensagem vazia ou muito curta." }, 400);
+  if (mensagem.length > 4096) return resp({ ok: false, erro: "Mensagem acima de 4096 caracteres." }, 413);
 
   const supabase = auth.supabase;
   if (await emOptout(supabase, auth.userId, telefone)) {
-    return json({ ok: false, erro: "Este telefone pediu para não receber mensagens (opt-out)." }, 409);
+    return resp({ ok: false, erro: "Este telefone pediu para não receber mensagens (opt-out)." }, 409);
   }
 
   if (body.atendimentoId) {
     const { data: atendimento } = await supabase.from("atendimentos")
       .select("id").eq("id", body.atendimentoId).eq("user_id", auth.userId).maybeSingle();
-    if (!atendimento) return json({ ok: false, erro: "Atendimento não encontrado." }, 404);
+    if (!atendimento) return resp({ ok: false, erro: "Atendimento não encontrado." }, 404);
   }
 
   const agendado = body.agendadoPara ? new Date(body.agendadoPara) : null;
   if (agendado && Number.isNaN(agendado.getTime())) {
-    return json({ ok: false, erro: "Data de agendamento inválida." }, 400);
+    return resp({ ok: false, erro: "Data de agendamento inválida." }, 400);
   }
 
   const chave = body.idempotencyKey ||
@@ -357,7 +360,7 @@ async function acaoEnviar(auth: any, body: EnviarBody): Promise<Response> {
 
   const { data: existente } = await supabase
     .from("whatsapp_envios").select("id, status").eq("idempotency_key", chave).maybeSingle();
-  if (existente) return json({ ok: true, duplicado: true, id: existente.id, status: existente.status });
+  if (existente) return resp({ ok: true, duplicado: true, id: existente.id, status: existente.status });
 
   const { data: criado, error } = await supabase.from("whatsapp_envios").insert({
     user_id: auth.userId,
@@ -369,21 +372,21 @@ async function acaoEnviar(auth: any, body: EnviarBody): Promise<Response> {
     proxima_tentativa: agendado ? agendado.toISOString() : new Date().toISOString(),
     idempotency_key: chave,
   }).select("id, status, proxima_tentativa").single();
-  if (error) return json({ ok: false, erro: "Erro ao enfileirar a mensagem." }, 500);
+  if (error) return resp({ ok: false, erro: "Erro ao enfileirar a mensagem." }, 500);
 
   if (agendado && agendado.getTime() > Date.now()) {
-    return json({ ok: true, agendado: true, id: criado.id, quando: criado.proxima_tentativa });
+    return resp({ ok: true, agendado: true, id: criado.id, quando: criado.proxima_tentativa });
   }
 
   const servico = clienteServico();
   const { data: linha } = await servico.from("whatsapp_envios")
     .select("id, user_id, telefone, mensagem, tentativas, status").eq("id", criado.id).single();
-  if (!linha) return json({ ok: false, erro: "Mensagem não encontrada na fila." }, 500);
+  if (!linha) return resp({ ok: false, erro: "Mensagem não encontrada na fila." }, 500);
   const r = await enviarLinha(servico, linha);
-  return json({ ok: r.ok, id: criado.id, status: r.ok ? "enviado" : "fila", erro: r.erro }, r.ok ? 200 : 502);
+  return resp({ ok: r.ok, id: criado.id, status: r.ok ? "enviado" : "fila", erro: r.erro }, r.ok ? 200 : 502);
 }
 
-async function acaoListar(auth: any): Promise<Response> {
+async function acaoListar(resp: Responder, auth: any): Promise<Response> {
   const supabase = auth.supabase;
   const contagens: Record<string, number> = { total: 0, enviado: 0, entregue: 0, lido: 0, fila: 0, falhou: 0 };
   await Promise.all(
@@ -411,36 +414,36 @@ async function acaoListar(auth: any): Promise<Response> {
       .select("id", { count: "exact", head: true })
       .eq("user_id", auth.userId).not("confirmado_em", "is", null),
   ]);
-  if (error) return json({ ok: false, erro: error.message }, 500);
-  return json({ ok: true, envios: data || [], resumo: contagens, confirmadas: confirmadas.count || 0 });
+  if (error) return resp({ ok: false, erro: error.message }, 500);
+  return resp({ ok: true, envios: data || [], resumo: contagens, confirmadas: confirmadas.count || 0 });
 }
 
 interface OptoutBody { subacao?: string; telefone?: string; motivo?: string }
 
-async function acaoOptout(auth: any, body: OptoutBody): Promise<Response> {
+async function acaoOptout(resp: Responder, auth: any, body: OptoutBody): Promise<Response> {
   const supabase = auth.supabase;
   if (body.subacao === "adicionar") {
     const telefone = normalizarTelefone(body.telefone);
-    if (!telefone) return json({ ok: false, erro: "Telefone inválido." }, 400);
+    if (!telefone) return resp({ ok: false, erro: "Telefone inválido." }, 400);
     const { error } = await supabase.from("whatsapp_optout").upsert({
       user_id: auth.userId, telefone, motivo: String(body.motivo || "").slice(0, 200),
     }, { onConflict: "user_id,telefone" });
-    return error ? json({ ok: false, erro: error.message }, 500) : json({ ok: true });
+    return error ? resp({ ok: false, erro: error.message }, 500) : resp({ ok: true });
   }
   if (body.subacao === "remover") {
     const telefone = normalizarTelefone(body.telefone);
-    if (!telefone) return json({ ok: false, erro: "Telefone inválido." }, 400);
+    if (!telefone) return resp({ ok: false, erro: "Telefone inválido." }, 400);
     const { error } = await supabase.from("whatsapp_optout")
       .delete().eq("user_id", auth.userId).eq("telefone", telefone);
-    return error ? json({ ok: false, erro: error.message }, 500) : json({ ok: true });
+    return error ? resp({ ok: false, erro: error.message }, 500) : resp({ ok: true });
   }
   const { data, error } = await supabase.from("whatsapp_optout")
     .select("telefone, motivo, criado_em").eq("user_id", auth.userId)
     .order("criado_em", { ascending: false });
-  return error ? json({ ok: false, erro: error.message }, 500) : json({ ok: true, optout: data || [] });
+  return error ? resp({ ok: false, erro: error.message }, 500) : resp({ ok: true, optout: data || [] });
 }
 
-async function acaoAgendarHoje(auth: any): Promise<Response> {
+async function acaoAgendarHoje(resp: Responder, auth: any): Promise<Response> {
   const supabase = clienteServico();
   const { dia, inicio, fim } = diaEmSaoPaulo();
 
@@ -453,7 +456,7 @@ async function acaoAgendarHoje(auth: any): Promise<Response> {
   if (!auth.system) consulta = consulta.eq("user_id", auth.userId);
 
   const { data: atendimentos, error } = await consulta.limit(100);
-  if (error) return json({ ok: false, erro: error.message }, 500);
+  if (error) return resp({ ok: false, erro: error.message }, 500);
 
   let enfileirados = 0;
   let ignorados = 0;
@@ -480,7 +483,7 @@ async function acaoAgendarHoje(auth: any): Promise<Response> {
   if (enfileirados > 0 && SERVICE_KEY) {
     try { envio = await processarFila(100); } catch { /* fila fica para o próximo cron */ }
   }
-  return json({ ok: true, dia, enfileirados, ignorados, ...envio });
+  return resp({ ok: true, dia, enfileirados, ignorados, ...envio });
 }
 
 /* --------------------------------------------------------------- rota ---- */
@@ -491,31 +494,32 @@ serve(async (req) => {
     if (!auth) return json(req, { ok: false, erro: "Não autorizado" }, 401);
     const body = (await req.json().catch(() => ({}))) as { acao?: string } & EnviarBody & OptoutBody;
     const acao = String(body.acao || "status");
+    const resp: Responder = (corpo, status) => json(req, corpo, status);
 
     if (acao === "processar") {
       if (!auth.system) return json(req, { ok: false, erro: "Ação exclusiva do agendador." }, 403);
       return json(req, { ok: true, ...(await processarFila()) });
     }
 
-    if (acao === "agendar-hoje") return await acaoAgendarHoje(auth);
+    if (acao === "agendar-hoje") return await acaoAgendarHoje(resp, auth);
     if (auth.system) return json(req, { ok: false, erro: "Ação exige usuário autenticado." }, 403);
 
-    if (acao === "status") return await acaoStatus();
+    if (acao === "status") return await acaoStatus(resp);
     if (acao === "templates") return json(req, { ok: true, templates: templatesPadrao() });
 
     if (acao === "iniciar" || acao === "qr" || acao === "desconectar") {
       if (!(await ehAdmin(auth.supabase, auth.userId))) {
         return json(req, { ok: false, erro: "Apenas administradores podem gerenciar a conexão." }, 403);
       }
-      if (acao === "iniciar") return await acaoIniciar();
-      if (acao === "qr") return await acaoQr();
-      return await acaoDesconectar();
+      if (acao === "iniciar") return await acaoIniciar(resp);
+      if (acao === "qr") return await acaoQr(resp);
+      return await acaoDesconectar(resp);
     }
 
     switch (acao) {
-      case "enviar": return await acaoEnviar(auth, body);
-      case "listar": return await acaoListar(auth);
-      case "optout": return await acaoOptout(auth, body);
+      case "enviar": return await acaoEnviar(resp, auth, body);
+      case "listar": return await acaoListar(resp, auth);
+      case "optout": return await acaoOptout(resp, auth, body);
       default: return json(req, { ok: false, erro: "Ação desconhecida." }, 400);
     }
   } catch (e) {
