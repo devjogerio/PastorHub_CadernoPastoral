@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   BadgeCheck,
   Check,
   CreditCard,
+  ExternalLink,
   Loader2,
   Sparkles,
 } from 'lucide-react';
@@ -19,6 +20,7 @@ import {
 } from '../../components/ui/dialog';
 import { Input } from '../../components/ui/input';
 import { Label } from '../../components/ui/label';
+import { useAuth } from '../../hooks/useAuth';
 import { EMAIL_VALIDO } from '../../lib/perfil';
 import {
   assinaturaDe,
@@ -33,6 +35,13 @@ import {
   type CicloCobranca,
   type Plano,
 } from '../../lib/planos';
+import { isSupabaseConfigured } from '../../lib/supabase';
+import {
+  assinarPlano,
+  pagamentosStatus,
+  type GatewayPagamento,
+  type RespostaAssinar,
+} from '../../lib/supabase/pagamentos';
 
 interface Comprovante {
   plano: string;
@@ -44,12 +53,38 @@ interface Comprovante {
 export function PlanosPage() {
   const planos = useMemo(() => lerPlanos(), []);
   const pix = useMemo(() => lerPix(), []);
+  const { user } = useAuth();
+  const modoReal = isSupabaseConfigured();
   const [ciclo, setCiclo] = useState<CicloCobranca>('mensal');
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(() => user?.email || '');
+  const [nome, setNome] = useState('');
+  const [documento, setDocumento] = useState('');
+  const [gatewaySel, setGatewaySel] = useState<GatewayPagamento>('asaas');
+  const [metodo, setMetodo] = useState<'pix' | 'cartao'>('pix');
+  const [gateways, setGateways] = useState<{ asaas: boolean; mercadopago: boolean }>({
+    asaas: false,
+    mercadopago: false,
+  });
   const [escolhido, setEscolhido] = useState<Plano | null>(null);
   const [erro, setErro] = useState('');
   const [enviando, setEnviando] = useState(false);
   const [comprovante, setComprovante] = useState<Comprovante | null>(null);
+  const [resultado, setResultado] = useState<RespostaAssinar | null>(null);
+
+  // Modo real: carrega gateways disponíveis e pré-seleciona o primeiro ativo.
+  useEffect(() => {
+    if (!modoReal) return;
+    pagamentosStatus()
+      .then((status) => {
+        setGateways(status.gateways);
+        if (status.gateways.mercadopago && !status.gateways.asaas) {
+          setGatewaySel('mercadopago');
+        }
+      })
+      .catch(() => {
+        /* sem gateways configurados a assinatura segue em modo pendente */
+      });
+  }, [modoReal]);
 
   const assinatura = assinaturaDe(email.trim());
 
@@ -62,12 +97,47 @@ export function PlanosPage() {
     setEscolhido(plano);
   };
 
-  const confirmar = () => {
+  const confirmar = async () => {
     if (!escolhido) return;
     if (!EMAIL_VALIDO.test(email.trim())) {
       setErro('Informe o e-mail da conta para vincular a assinatura.');
       return;
     }
+
+    // Modo real: cria assinatura + cobrança no gateway (Asaas ou Mercado Pago).
+    const gatewayEfetivo: GatewayPagamento = gateways[gatewaySel]
+      ? gatewaySel
+      : gateways.asaas
+        ? 'asaas'
+        : 'mercadopago';
+    if (modoReal && (gateways.asaas || gateways.mercadopago)) {
+      if (gatewayEfetivo === 'asaas' && documento.replace(/\D/g, '').length < 11) {
+        setErro('Informe CPF ou CNPJ para cobrança via Asaas.');
+        return;
+      }
+      setEnviando(true);
+      setErro('');
+      try {
+        const resposta = await assinarPlano({
+          plano: escolhido.id === 'igreja' ? 'igreja' : 'premium',
+          ciclo,
+          gateway: gatewayEfetivo,
+          metodo,
+          email: email.trim(),
+          nome: nome.trim() || undefined,
+          documento: documento.replace(/\D/g, '') || undefined,
+        });
+        setResultado(resposta);
+        toast.success('Assinatura criada no gateway. Conclua o pagamento.');
+      } catch (e) {
+        setErro((e as Error).message);
+      } finally {
+        setEnviando(false);
+      }
+      return;
+    }
+
+    // Fallback (sem Supabase/gateways): registro local pendente + Pix estático.
     setEnviando(true);
     const valor = precoDoCiclo(escolhido, ciclo);
     const protocolo = `PH-${Date.now().toString(36).toUpperCase().slice(-5)}`;
@@ -96,6 +166,7 @@ export function PlanosPage() {
     if (aberto) return;
     setEscolhido(null);
     setComprovante(null);
+    setResultado(null);
     setErro('');
   };
 
@@ -267,20 +338,80 @@ export function PlanosPage() {
         <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-lg">
           <DialogHeader>
             <DialogTitle className="text-primary">
-              {comprovante
-                ? 'Pedido de assinatura registrado'
-                : `Assinar ${escolhido?.nome ?? ''}`}
+              {resultado
+                ? 'Assinatura criada no gateway'
+                : comprovante
+                  ? 'Pedido de assinatura registrado'
+                  : `Assinar ${escolhido?.nome ?? ''}`}
             </DialogTitle>
             <DialogDescription>
-              {comprovante
-                ? 'Pague via Pix com o código abaixo para ativar o plano.'
-                : `Ciclo ${ciclo} · ${formatarPreco(
-                    escolhido ? precoDoCiclo(escolhido, ciclo) : 0,
-                  )}`}
+              {resultado
+                ? 'Conclua o pagamento para ativar o plano — a confirmação é automática.'
+                : comprovante
+                  ? 'Pague via Pix com o código abaixo para ativar o plano.'
+                  : `Ciclo ${ciclo} · ${formatarPreco(
+                      escolhido ? precoDoCiclo(escolhido, ciclo) : 0,
+                    )}`}
             </DialogDescription>
           </DialogHeader>
 
-          {comprovante ? (
+          {resultado ? (
+            <div className="space-y-4">
+              {resultado.sandbox && (
+                <Badge className="bg-amber-100 text-amber-900">Ambiente sandbox</Badge>
+              )}
+              {resultado.pixQrBase64 && (
+                <div className="flex justify-center">
+                  <img
+                    src={`data:image/png;base64,${resultado.pixQrBase64}`}
+                    alt="QR Code Pix da cobrança"
+                    className="h-44 w-44 rounded-lg border border-line bg-white"
+                  />
+                </div>
+              )}
+              {resultado.checkoutUrl && (
+                <Button asChild className="w-full bg-accent text-primary hover:bg-accent/90">
+                  <a
+                    href={resultado.checkoutUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <ExternalLink className="h-4 w-4" /> Abrir checkout do gateway
+                  </a>
+                </Button>
+              )}
+              {resultado.pixCopiaCola && (
+                <div className="space-y-1">
+                  <Label htmlFor="pix-gateway">Pix copia e cola</Label>
+                  <textarea
+                    id="pix-gateway"
+                    readOnly
+                    rows={4}
+                    value={resultado.pixCopiaCola}
+                    className="w-full rounded-md border border-line bg-white p-2 font-mono text-[11px]"
+                  />
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={async () => {
+                      try {
+                        await navigator.clipboard.writeText(resultado.pixCopiaCola || '');
+                        toast.success('Código Pix copiado.');
+                      } catch {
+                        toast.error('Não foi possível copiar o código.');
+                      }
+                    }}
+                  >
+                    Copiar código Pix
+                  </Button>
+                </div>
+              )}
+              <p className="text-xs text-muted-foreground">
+                Após o pagamento o gateway envia o webhook, a cobrança muda para
+                “paga” e a assinatura é ativada automaticamente.
+              </p>
+            </div>
+          ) : comprovante ? (
             <div className="space-y-4">
               <div className="rounded-lg border border-line bg-soft p-3 text-sm">
                 <p>
@@ -342,10 +473,90 @@ export function PlanosPage() {
                   placeholder="seu@email.com"
                 />
               </div>
-              <p className="text-xs text-muted-foreground">
-                A cobrança é confirmada pela equipe. Nenhum valor é debitado
-                automaticamente nesta etapa.
-              </p>
+
+              {modoReal && (gateways.asaas || gateways.mercadopago) ? (
+                <>
+                  <div className="space-y-1">
+                    <Label>Gateway de cobrança</Label>
+                    <div className="grid grid-cols-2 gap-2">
+                      {(
+                        [
+                          { id: 'asaas', rotulo: 'Asaas (Pix/boleto)' },
+                          { id: 'mercadopago', rotulo: 'Mercado Pago' },
+                        ] as Array<{ id: GatewayPagamento; rotulo: string }>
+                      ).map((item) => (
+                        <button
+                          key={item.id}
+                          type="button"
+                          disabled={!gateways[item.id]}
+                          onClick={() => setGatewaySel(item.id)}
+                          aria-pressed={gatewaySel === item.id}
+                          className={`rounded-lg border px-3 py-2 text-xs font-semibold transition-colors disabled:opacity-40 ${
+                            gatewaySel === item.id
+                              ? 'border-accent bg-accent/15 text-primary'
+                              : 'border-line text-muted-foreground hover:bg-soft'
+                          }`}
+                        >
+                          {item.rotulo}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="space-y-1">
+                    <Label>Forma de pagamento</Label>
+                    <div className="grid grid-cols-2 gap-2">
+                      {(
+                        [
+                          { id: 'pix', rotulo: 'Pix (à vista)' },
+                          { id: 'cartao', rotulo: 'Cartão (recorrente)' },
+                        ] as Array<{ id: 'pix' | 'cartao'; rotulo: string }>
+                      ).map((item) => (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => setMetodo(item.id)}
+                          aria-pressed={metodo === item.id}
+                          className={`rounded-lg border px-3 py-2 text-xs font-semibold transition-colors ${
+                            metodo === item.id
+                              ? 'border-accent bg-accent/15 text-primary'
+                              : 'border-line text-muted-foreground hover:bg-soft'
+                          }`}
+                        >
+                          {item.rotulo}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  {gatewaySel === 'asaas' && (
+                    <div className="space-y-1">
+                      <Label htmlFor="plano-documento">CPF ou CNPJ</Label>
+                      <Input
+                        id="plano-documento"
+                        value={documento}
+                        onChange={(evento) => setDocumento(evento.target.value)}
+                        placeholder="000.000.000-00"
+                        inputMode="numeric"
+                      />
+                    </div>
+                  )}
+                  <div className="space-y-1">
+                    <Label htmlFor="plano-nome">Nome (opcional)</Label>
+                    <Input
+                      id="plano-nome"
+                      value={nome}
+                      onChange={(evento) => setNome(evento.target.value)}
+                      placeholder="Nome no comprovante"
+                    />
+                  </div>
+                </>
+              ) : (
+                <p className="rounded-lg border border-dashed border-line bg-soft p-3 text-xs text-muted-foreground">
+                  {modoReal
+                    ? 'Nenhum gateway configurado no servidor — a assinatura fica pendente para confirmação manual.'
+                    : 'Modo local: a cobrança é confirmada pela equipe. Nenhum valor é debitado automaticamente nesta etapa.'}
+                </p>
+              )}
+
               {erro && (
                 <p role="alert" className="text-xs font-medium text-destructive">
                   {erro}
@@ -355,7 +566,7 @@ export function PlanosPage() {
           )}
 
           <DialogFooter className="gap-2">
-            {comprovante ? (
+            {comprovante || resultado ? (
               <Button onClick={() => fecharDialogo(false)}>Concluir</Button>
             ) : (
               <>

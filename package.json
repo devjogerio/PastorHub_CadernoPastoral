@@ -75,6 +75,7 @@
     "check:static": "node tools/check-static.mjs",
     "prepare": "husky",
     "build:mobile": "vite build && npx cap sync",
-    "apk:generate": "npm run build:mobile && cd android && gradlew assembleRelease"
+    "apk:version": "node tools/apk-version.mjs",
+    "apk:generate": "npm run apk:version && npm run build:mobile && cd android && gradlew assembleRelease"
   }
 }

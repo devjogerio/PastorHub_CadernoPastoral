@@ -19,7 +19,10 @@ export default defineConfig({
     tailwindcss(), // Habilita processamento do Tailwind
     // Configuração do PWA para funcionalidade offline e instalação
     VitePWA({
-      registerType: 'autoUpdate', // Atualiza o SW automaticamente
+      // 'prompt' + hook React: o app mostra o toast "Nova versão disponível"
+      // em vez de recarregar a página sem avisar o pastor.
+      registerType: 'prompt',
+      injectRegister: null, // o registro é feito pelo componente AtualizacaoPwa
       includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'mask-icon.svg'], // Assets estáticos a incluir no cache
       manifest: {
         name: 'PastorHub - Caderno do Pastor', // Nome completo do app

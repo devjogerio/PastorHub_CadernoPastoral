@@ -59,4 +59,5 @@ export const CHAVES = {
   pedidosBiblioteca: 'pastorhub_biblioteca_pedidos',
   progressoLeitura: 'pastorhub_biblioteca_progresso',
   tema: 'pastorhub_tema',
+  instalarPwa: 'pastorhub_pwa_instalar',
 } as const;

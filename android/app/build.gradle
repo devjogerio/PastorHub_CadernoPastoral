@@ -1,5 +1,14 @@
 apply plugin: 'com.android.application'
 
+// versionCode/versionName gerados por tools/apk-version.mjs (android/version.properties).
+def versaoProps = new Properties()
+def versaoArquivo = rootProject.file("version.properties")
+if (versaoArquivo.exists()) {
+    versaoProps.load(new FileInputStream(versaoArquivo))
+}
+def versionCodeGerado = versaoProps.getProperty("versionCode")?.toInteger() ?: 1
+def versionNameGerado = versaoProps.getProperty("versionName") ?: "1.0"
+
 android {
     namespace = "io.pastoral.app"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -7,8 +16,8 @@ android {
         applicationId "io.pastoral.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode versionCodeGerado
+        versionName versionNameGerado
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
         /* Segurança (C7): desabilita backup automático e extração de dados */
@@ -69,7 +78,6 @@ android {
             }
         }
     }
-}
 }
 
 repositories {

@@ -2,6 +2,7 @@ import { useEffect, lazy, Suspense, useState } from 'react';
 import { Auth } from './components/Auth';
 import { Toaster } from './components/ui/sonner';
 import { Button } from './components/ui/button';
+import { AtualizacaoPwa } from './components/pwa/AtualizacaoPwa';
 import { CloudOff } from 'lucide-react';
 import { useAuth } from './hooks/useAuth';
 import { SupabaseService } from './lib/supabaseService';
@@ -255,6 +256,7 @@ export default function App() {
       )}
 
       <Toaster />
+      <AtualizacaoPwa />
     </>
   );
 }

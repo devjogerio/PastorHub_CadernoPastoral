@@ -126,29 +126,37 @@ Legenda de esforço: P = meio período · M = 1–2 dias · G = 3–5 dias · XG
 
 ## Etapa F4 — Pagamentos reais
 
-### F4.1 Gateway (P, decisão) → F4.2 Webhooks e ciclo (G)
-- Escolha inicial: **Asaas** ou **Mercado Pago** (Pix recorrente + cartão).
-- Edges: `pagamentos-webhook` (validação de assinatura), `assinaturas-ciclo` (gera cobrança no vencimento, tolerância, bloqueio/desbloqueio server-side).
-- Credenciais: do `localStorage` do painel para secrets do servidor (painel vira UI de configuração que grava via Edge, mascarada).
-- **Validação:** sandbox — assinatura criada, cobrança gerada no vencimento, bloqueio após tolerância, desbloqueio após pagamento.
-- **Aceite:** ciclo completo automático em sandbox; depois produção com valor real.
+### F4.1 Gateway (P, decisão) → F4.2 Webhooks e ciclo (G) — concluído no código (2026-12-04)
+- [x] **Os dois gateways suportados pela mesma Edge**: Asaas (Pix/boleto/cartão, sandbox próprio) e Mercado Pago (Pix à via `/v1/payments` e cartão recorrente via `/preapproval`); escolha feita no checkout do app.
+- [x] Edges: `pagamentos` (status, assinar, cobrancas, cancelar, relatorio, **ciclo** — recorrência + bloqueio/desbloqueio server-side) e `pagamentos-webhook` (idempotente por `pagamentos_eventos`, token de URL, `asaas-access-token` e HMAC do `x-signature` do MP).
+- [x] Migração `0006_pagamentos.sql`: `assinaturas`, `pagamentos_cobrancas`, `pagamentos_eventos` (RLS por usuário; webhook só com service role).
+- [x] Credenciais em secrets do servidor (`ASAAS_API_KEY[_SANDBOX]`, `ASAAS_ENV`, `MERCADOPAGO_ACCESS_TOKEN`, `PAG_WEBHOOK_SECRET`); preços autoritativos em `TABELA_PRECOS`.
+- [x] Checkout React em `PlanosPage`: gateway, Pix/cartão, CPF/CNPJ (Asaas), QR Pix/copiar/URL; fallback local quando não há backend.
+- [x] Fluxos: upgrade/downgrade (assinar reusa a assinatura), atrasada → bloqueada após tolerância (7 d), regularização pelo webhook, cancelamento.
+- **Validação manual pendente:** sandbox Asaas (assinatura → recebimento → webhook → ciclo → bloqueio) e Mercado Pago (Pix + preapproval); exige deploy + secrets.
+- Documentação: `docs/pagamentos.md`.
 
-### F4.3 Relatórios (M)
-- Conciliação e MRR no admin; exportação CSV.
+### F4.3 Relatórios (M) — parcial
+- [x] Resumo real no admin (aba Financeiro): total, MRR, inadimplentes, por status.
+- [ ] Conciliação detalhada e exportação CSV.
 
 ---
 
 ## Etapa F5 — Distribuição
 
-### F5.1 PWA produção (P) — após F0.2
-- Update toast do service worker, install prompt customizado.
+### F5.1 PWA produção (P) — concluído (2026-12-04)
+- [x] Update toast do service worker: `registerType: 'prompt'` + componente `AtualizacaoPwa` (`virtual:pwa-register/react`).
+- [x] Install prompt customizado: banner "Instalar PastorHub" (`beforeinstallprompt`), dispensável com persistência.
 
-### F5.2 APK assinado (G)
-- Keystore em segredo do CI; `apk:generate` + upload de artifact; `versionCode` automático.
-- **Validação:** APK instala e roda; login Supabase funciona no device.
+### F5.2 APK assinado (G) — infra pronta (2026-12-04)
+- [x] `tools/apk-version.mjs` gera `android/version.properties` (versionCode = nº de commits; versionName = `pkg-<sha>`); Gradle lê o arquivo.
+- [x] Corrigida chave `}` sobrando em `android/app/build.gradle` (build release era inválido).
+- [x] Workflow `apk.yml`: artefato debug em tags `v*`/dispatch; release assinado a partir dos secrets (`ANDROID_KEYSTORE_B64`, senhas, alias).
+- **Validação manual pendente:** keystore gerado + secrets no GitHub → rodar `gh workflow run apk.yml -f release=true` → instalar o APK e testar login Supabase no device.
 
 ### F5.3 Play Store (P, administrativo + M técnico)
-- Conta dev, ficha pt-BR, política de privacidade, trilha interna → fechada.
+- [ ] Conta dev, ficha pt-BR, política de privacidade, trilha interna → fechada — checklist completo em `docs/distribuicao.md`.
+- [ ] Deep links WhatsApp → app (assetlinks) e onboarding de 1ª execução.
 
 ---
 

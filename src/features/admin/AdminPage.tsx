@@ -1,4 +1,4 @@
-﻿import { useMemo, useState } from 'react';
+﻿import { useEffect, useMemo, useState } from 'react';
 import {
   BookCopy,
   CreditCard,
@@ -25,6 +25,8 @@ import {
   TabsTrigger,
 } from '../../components/ui/tabs';
 import { formatarPreco, lerPlanos, salvarPix, salvarPlanos, type Plano } from '../../lib/planos';
+import { isSupabaseConfigured } from '../../lib/supabase';
+import { relatorioPagamentos } from '../../lib/supabase/pagamentos';
 import { toast } from 'sonner@2.0.3';
 import { AdminBusca } from './AdminBusca';
 import { montarIndiceAdmin } from './busca';
@@ -344,6 +346,20 @@ function FinanceiroPage() {
   const [nome, setNome] = useState('PastorHub');
   const [cidade, setCidade] = useState('SAO PAULO');
   const [valor, setValor] = useState('500');
+  const [real, setReal] = useState<{
+    total: number;
+    mrr: number;
+    inadimplentes: number;
+    porStatus: Record<string, number>;
+  } | null>(null);
+
+  // Resumo real quando o backend está configurado; fallback nos dados demo.
+  useEffect(() => {
+    if (!isSupabaseConfigured()) return;
+    relatorioPagamentos()
+      .then(setReal)
+      .catch(() => setReal(null));
+  }, []);
 
   const salvou = () => {
     const ok = salvarPix({
@@ -381,6 +397,42 @@ function FinanceiroPage() {
           </article>
         ))}
       </div>
+
+      <article className="rounded-xl border border-line bg-white p-4">
+        <h3 className="flex items-center justify-between gap-2 text-sm font-semibold text-primary">
+          Pagamentos reais (Edge `pagamentos`)
+          {real ? (
+            <Badge className="bg-emerald-100 text-emerald-900">backend conectado</Badge>
+          ) : (
+            <Badge variant="outline">aguardando secrets</Badge>
+          )}
+        </h3>
+        {real ? (
+          <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {[
+              { label: 'Assinaturas', valor: String(real.total) },
+              { label: 'MRR real', valor: formatarPreco(real.mrr) },
+              { label: 'Inadimplentes', valor: String(real.inadimplentes) },
+              {
+                label: 'Ativas',
+                valor: String(real.porStatus.ativa || 0),
+              },
+            ].map((item) => (
+              <div key={item.label}>
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                  {item.label}
+                </p>
+                <p className="text-lg font-bold text-primary">{item.valor}</p>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="mt-2 text-xs text-muted-foreground">
+            Configure <code>ASAAS_API_KEY</code> ou <code>MERCADOPAGO_ACCESS_TOKEN</code> no
+            servidor e aplique a migração 0006 para ver assinaturas, MRR e inadimplência reais.
+          </p>
+        )}
+      </article>
 
       <article className="space-y-4 rounded-xl border border-line bg-white p-4">
         <h3 className="text-sm font-semibold text-primary">Configuração do Pix (BR Code / EMV)</h3>

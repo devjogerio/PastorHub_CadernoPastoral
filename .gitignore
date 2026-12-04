@@ -122,6 +122,9 @@ keystore.properties
 android/keystore.properties
 android/app/*.keystore
 
+# versionCode/versionName gerados (tools/apk-version.mjs)
+android/version.properties
+
 # Sistema operacional e IDEs
 .DS_Store
 Thumbs.db
