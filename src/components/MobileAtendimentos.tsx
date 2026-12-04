@@ -3,9 +3,10 @@ import { Card, CardContent } from "./ui/card";
 import { Button } from "./ui/button";
 import { Badge } from "./ui/badge";
 import { Input } from "./ui/input";
-import { Plus, Search, Phone, Video as VideoIcon, MapPin, ChevronRight, Users, Calendar, Clock } from "lucide-react";
+import { Plus, Search, Phone, Video as VideoIcon, MapPin, ChevronRight, Users, Calendar, Clock, MessageCircle, Loader2 } from "lucide-react";
 import { Avatar, AvatarFallback } from "./ui/avatar";
 import { toast } from "sonner@2.0.3";
+import { enviarLembreteWhatsApp } from "../lib/supabase/whatsapp";
 import {
   Sheet,
   SheetContent,
@@ -26,9 +27,34 @@ import {
 } from "./ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
 
+function BotaoLembrete({ nome, enviando, onClick }: { nome: string; enviando: boolean; onClick: () => void }) {
+  return (
+    <Button
+      type="button"
+      variant="ghost"
+      size="icon"
+      className="h-10 w-10 shrink-0 text-[#3261AB] hover:text-[#002645]"
+      aria-label={`Enviar lembrete por WhatsApp para ${nome}`}
+      title="Enviar lembrete por WhatsApp"
+      disabled={enviando}
+      onClick={(e) => {
+        e.stopPropagation();
+        onClick();
+      }}
+    >
+      {enviando ? (
+        <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+      ) : (
+        <MessageCircle className="w-4 h-4" aria-hidden="true" />
+      )}
+    </Button>
+  );
+}
+
 export function MobileAtendimentos() {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
+  const [enviandoId, setEnviandoId] = useState<number | null>(null);
 
   const atendimentos = [
     {
@@ -39,6 +65,7 @@ export function MobileAtendimentos() {
       status: "Agendado",
       modalidade: "Presencial",
       motivo: "Questões familiares",
+      telefone: "5511987654321",
     },
     {
       id: 2,
@@ -48,6 +75,7 @@ export function MobileAtendimentos() {
       status: "Agendado",
       modalidade: "Visitação",
       motivo: "Acompanhamento pós-cirurgia",
+      telefone: "5511976543210",
     },
     {
       id: 3,
@@ -57,6 +85,7 @@ export function MobileAtendimentos() {
       status: "Agendado",
       modalidade: "Online",
       motivo: "Intercessão familiar",
+      telefone: "5511965432109",
     },
     {
       id: 4,
@@ -66,6 +95,7 @@ export function MobileAtendimentos() {
       status: "Concluído",
       modalidade: "Telefone",
       motivo: "Direção espiritual",
+      telefone: "5511954321098",
     },
     {
       id: 5,
@@ -75,6 +105,7 @@ export function MobileAtendimentos() {
       status: "Agendado",
       modalidade: "Presencial",
       motivo: "Conflitos conjugais",
+      telefone: "5511943210987",
     },
   ];
 
@@ -107,6 +138,28 @@ export function MobileAtendimentos() {
 
   const handleAtendimentoClick = (nome: string) => {
     toast(`Detalhes de ${nome}`);
+  };
+
+  const handleLembrete = async (atendimento: (typeof atendimentos)[number]) => {
+    if (!atendimento.telefone) {
+      toast.error("Cadastre o WhatsApp deste membro antes de enviar o lembrete.");
+      return;
+    }
+    setEnviandoId(atendimento.id);
+    try {
+      const resposta = await enviarLembreteWhatsApp({
+        telefone: atendimento.telefone,
+        nome: atendimento.nome,
+        hora: atendimento.data,
+        idempotencyKey: `demo:${atendimento.id}:${new Date().toISOString().slice(0, 10)}`,
+      });
+      if (resposta.duplicado) toast("Lembrete já enviado hoje para este membro.");
+      else toast.success(`Lembrete enviado para ${atendimento.nome}.`);
+    } catch (erro) {
+      toast.error(erro instanceof Error ? erro.message : "Falha ao enviar o lembrete.");
+    } finally {
+      setEnviandoId(null);
+    }
   };
 
   const handleStatClick = (stat: any) => {
@@ -285,6 +338,11 @@ export function MobileAtendimentos() {
                       {atendimento.motivo}
                     </p>
                   </div>
+                  <BotaoLembrete
+                    nome={atendimento.nome}
+                    enviando={enviandoId === atendimento.id}
+                    onClick={() => handleLembrete(atendimento)}
+                  />
                   <ChevronRight className="w-5 h-5 text-muted-foreground" />
                 </div>
               </CardContent>
@@ -322,6 +380,11 @@ export function MobileAtendimentos() {
                         </div>
                       </div>
                     </div>
+                    <BotaoLembrete
+                      nome={atendimento.nome}
+                      enviando={enviandoId === atendimento.id}
+                      onClick={() => handleLembrete(atendimento)}
+                    />
                     <ChevronRight className="w-5 h-5 text-muted-foreground" />
                   </div>
                 </CardContent>

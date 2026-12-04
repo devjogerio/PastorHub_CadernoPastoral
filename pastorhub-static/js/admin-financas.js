@@ -323,64 +323,291 @@
     toast('Relatório de ' + s.nome + ' baixado', 'ok');
   };
 
-  /* ---------- WhatsApp ---------- */
+  /* ---------- WhatsApp (WPPConnect) ---------- */
+  const WA_TEMPLATES_PADRAO = [
+    { id: 'lembrete', nome: 'Lembrete de atendimento', corpo: 'Olá, {{nome}}! Lembrete do seu atendimento pastoral hoje às {{hora}}. Responda 1 para confirmar. Deus abençoe!' },
+    { id: 'confirmacao', nome: 'Confirmação de presença', corpo: 'Olá, {{nome}}! Seu atendimento pastoral está confirmado para {{data}} às {{hora}}. Até lá!' },
+    { id: 'visitacao', nome: 'Visitação pastoral', corpo: 'Olá, {{nome}}! O pastor passará para uma visita hoje às {{hora}}. Se precisar remarcar, responda esta mensagem.' },
+    { id: 'orao', nome: 'Oração e palavra', corpo: 'Olá, {{nome}}! Estamos orando por você. Se quiser compartilhar um pedido, responda esta mensagem. Deus abençoe!' },
+  ];
+
+  const WA_DEMO_ENVIOS = [
+    { telefone: '5511987654321', mensagem: 'Olá, Maria! Lembrete do seu atendimento hoje às 14:00.', template: 'lembrete', status: 'lido', criado_em: new Date().toISOString() },
+    { telefone: '5511976543210', mensagem: 'Olá, João! Lembrete do seu atendimento hoje às 16:00.', template: 'lembrete', status: 'entregue', criado_em: new Date().toISOString() },
+    { telefone: '5511965432109', mensagem: 'Olá, Ana! Lembrete do seu atendimento amanhã às 10:00.', template: 'lembrete', status: 'enviado', criado_em: new Date().toISOString() },
+    { telefone: '5511954321098', mensagem: 'Olá, Pedro! Lembrete do seu atendimento às 15:30.', template: 'lembrete', status: 'falhou', erro: 'Número sem WhatsApp', criado_em: new Date().toISOString() },
+  ];
+
+  const WA = {
+    carregado: false, carregando: false, ocupado: '',
+    status: null, envios: [], optout: [], templates: null,
+    resumo: null, confirmadas: 0, erro: null, qr: null,
+  };
+
+  const waDisponivel = () => !!(window.PastorAuth && PastorAuth.configurado());
+
+  async function waChamar(corpo) {
+    if (!waDisponivel()) return { ok: false, erro: 'Supabase não configurado (modo demonstração).' };
+    try {
+      const r = await PastorAuth.invocarFuncao('whatsapp', corpo);
+      if (r.error) return { ok: false, erro: r.error.message || String(r.error) };
+      return r.data || { ok: false, erro: 'Resposta vazia do servidor.' };
+    } catch (e) {
+      return { ok: false, erro: e.message || 'Falha ao chamar o WhatsApp.' };
+    }
+  }
+
+  async function carregarWhatsApp(forcar) {
+    if (WA.carregando || (WA.carregado && !forcar)) return;
+    WA.carregando = true;
+    WA.erro = null;
+    if (!waDisponivel()) {
+      WA.carregado = true;
+      WA.carregando = false;
+      if (state.section === 'whatsapp') render();
+      return;
+    }
+    const [st, lista, opt, tpl] = await Promise.all([
+      waChamar({ acao: 'status' }),
+      waChamar({ acao: 'listar' }),
+      waChamar({ acao: 'optout' }),
+      waChamar({ acao: 'templates' }),
+    ]);
+    WA.status = st;
+    WA.qr = (st && st.qrcode) || WA.qr;
+    if (st && st.erro) WA.erro = st.erro;
+    if (lista.ok) {
+      WA.envios = lista.envios || [];
+      WA.resumo = lista.resumo || null;
+      WA.confirmadas = lista.confirmadas || 0;
+    } else {
+      WA.erro = lista.erro || 'Não foi possível carregar os envios.';
+    }
+    WA.optout = opt.ok ? (opt.optout || []) : [];
+    WA.templates = tpl.ok ? (tpl.templates || []) : null;
+    WA.carregado = true;
+    WA.carregando = false;
+    if (state.section === 'whatsapp') render();
+  }
+
+  function waFmtData(iso) {
+    if (!iso) return '—';
+    try {
+      return new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    } catch { return '—'; }
+  }
+
+  function waStatusTag(status) {
+    const mapa = {
+      fila: ['Na fila', 'tag-amber'], enviado: ['Enviado', 'tag-lime'],
+      entregue: ['Entregue', 'tag-green'], lido: ['Lido', 'tag-green'],
+      falhou: ['Falhou', 'tag-red'], cancelado: ['Cancelado', 'tag-gray'],
+    };
+    const [rotulo, classe] = mapa[status] || [status || '—', 'tag-gray'];
+    return '<span class="tag ' + classe + '">' + esc(rotulo) + '</span>';
+  }
+
+  function waQrSeguro(qr) {
+    return typeof qr === 'string' && qr.indexOf('data:image/') === 0 ? qr : '';
+  }
+
+  function waOcupar(seletor, texto) {
+    const btn = document.querySelector(seletor);
+    if (!btn) return;
+    btn.disabled = true;
+    btn.textContent = texto;
+  }
+
   VIEWS.whatsapp = function () {
-    const rows = [
-      { nome: 'Maria Silva', tipo: 'Aconselhamento', quando: 'Hoje, 14:00', status: 'Confirmado', res: '1', hora: '13:05' },
-      { nome: 'João Santos', tipo: 'Visitação', quando: 'Hoje, 16:00', status: 'Enviado', res: '—', hora: '12:10' },
-      { nome: 'Ana Costa', tipo: 'Oração', quando: 'Amanhã, 10:00', status: 'Enviado', res: '—', hora: 'Ontem, 18:22' },
-      { nome: 'Carla Mendes', tipo: 'Aconselhamento', quando: '31 Out, 09:00', status: 'Confirmado', res: '1', hora: '30 Out, 17:40' },
-      { nome: 'Pedro Oliveira', tipo: 'Aconselhamento', quando: '29 Out, 15:30', status: 'Falhou', res: '—', hora: '29 Out, 13:00' },
-    ].map((l) =>
-      '<tr><td><div class="cell-user"><span class="avatar" style="background:#22c55e">' + initials(l.nome) + '</span><div><b>' + esc(l.nome) + '</b><span>' + esc(l.tipo) + '</span></div></div></td>' +
-      '<td>' + esc(l.quando) + '</td>' +
-      '<td>' + statusTag(l.status) + '</td><td style="text-align:center">' + esc(l.res) + '</td>' +
-      '<td style="font-size:.8rem;color:var(--muted)">' + esc(l.hora) + '</td>' +
-      '<td><div class="row-actions"><button class="icon-btn" data-action="toast" data-msg="Lembrete reenviado">' + ic('refresh-cw') + '</button>' +
-      '<button class="icon-btn" data-action="toast" data-msg="Conversa aberta no WhatsApp">' + ic('message') + '</button></div></td></tr>').join('');
+    if (!WA.carregado && !WA.carregando) carregarWhatsApp();
 
-    const templates = [
-      { nome: 'Lembrete de atendimento', canal: 'Template aprovado', envios: 2140, ativo: true },
-      { nome: 'Confirmação de presença', canal: 'Template aprovado', envios: 1860, ativo: true },
-      { nome: 'Visitação pastoral', canal: 'Template aprovado', envios: 940, ativo: true },
-      { nome: 'Oração e palavra', canal: 'Não aprovado', envios: 0, ativo: false },
-    ];
+    const demo = !waDisponivel();
+    const st = WA.status || {};
+    const configurado = demo ? false : !!st.configurado;
+    const conectado = demo ? false : !!st.conectado;
+    const resumo = demo ? { total: 3240, enviado: 60, entregue: 800, lido: 2320, fila: 0, falhou: 60 } : (WA.resumo || { total: 0, enviado: 0, entregue: 0, lido: 0, fila: 0, falhou: 0 });
+    const envios = demo ? WA_DEMO_ENVIOS : WA.envios;
+    const entregues = (resumo.entregue || 0) + (resumo.lido || 0);
+    const taxa = resumo.total ? (entregues / resumo.total * 100).toFixed(1).replace('.', ',') + '%' : '—';
+    const confirmadas = demo ? 91 : WA.confirmadas;
+    const templates = demo ? WA_TEMPLATES_PADRAO : (WA.templates || WA_TEMPLATES_PADRAO);
+    const qr = waQrSeguro(WA.qr);
 
-    return '<div class="kpi-grid">' +
-      kpi('Mensagens (mês)', 3240, '+22% vs. outubro', 'message', 'b-lime') +
-      kpi('Taxa de entrega', '96,8%', '3.240 enviadas', 'activity', 'b-navy') +
-      kpi('Confirmadas', 91, '71% de resposta', 'check-circle', 'b-blue') +
-      kpi('Faltas reduzidas', '38%', 'antes x. depois do bot', 'users', 'b-amber') +
+    const aviso = demo
+      ? '<div class="info-box blue" role="status"><span><b>Modo demonstração.</b> Configure <code>js/config.js</code> com o Supabase e rode o servidor WPPConnect para enviar lembretes reais. Os números abaixo são ilustrativos.</span></div>'
+      : (WA.erro
+        ? '<div class="info-box red" role="alert"><span><b>Falha ao carregar.</b> ' + esc(WA.erro) + ' <button class="btn btn-outline btn-sm" type="button" data-action="wa-atualizar">Tentar de novo</button></span></div>'
+        : (!configurado
+          ? '<div class="info-box amber" role="status"><span><b>Servidor não configurado.</b> Defina <code>WPPCONNECT_URL</code> e <code>WPPCONNECT_SECRET</code> nos secrets das Edge Functions.</span></div>'
+          : (conectado ? '' : '<div class="info-box amber" role="status"><span><b>WhatsApp desconectado.</b> Clique em <b>Conectar</b> e leia o QR code com o celular da igreja.</span></div>')));
+
+    const carregando = WA.carregando
+      ? '<div class="info-box blue" role="status">Carregando conexão, envios e opt-out…</div>'
+      : '';
+
+    const painelConexao = panel('Conexão WPPConnect',
+      '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">' +
+        '<span class="tag ' + (conectado ? 'tag-green' : configurado ? 'tag-amber' : 'tag-gray') + '">' +
+          esc(demo ? 'Demonstração' : conectado ? 'Conectado' : configurado ? (st.status || 'Desconectado') : 'Não configurado') + '</span>' +
+        '<span style="font-size:.8rem;color:var(--muted)">sessão <b>' + esc(st.sessao || 'pastorhub') + '</b> · servidor self-hosted (WPPConnect)</span>' +
       '</div>' +
-
-      '<div class="grid-2">' +
-        panel('Remetentes e respostas', '<div style="display:flex;flex-direction:column;gap:12px">' +
-          '<div><div class="bar-top" style="display:flex;justify-content:space-between;font-size:.84rem;margin-bottom:5px"><b>Enviados</b><span>3.240</span></div><div class="bar-track"><div class="bar-fill" style="width:100%;background:#3261AB"></div></div></div>' +
-          '<div><div class="bar-top" style="display:flex;justify-content:space-between;font-size:.84rem;margin-bottom:5px"><b>Entregues</b><span>3.136 · 96,8%</span></div><div class="bar-track"><div class="bar-fill" style="width:96.8%;background:#95C121"></div></div></div>' +
-          '<div><div class="bar-top" style="display:flex;justify-content:space-between;font-size:.84rem;margin-bottom:5px"><b>Confirmados</b><span>2.304 · 71%</span></div><div class="bar-track"><div class="bar-fill" style="width:71%;background:#22c55e"></div></div></div>' +
-          '<div><div class="bar-top" style="display:flex;justify-content:space-between;font-size:.84rem;margin-bottom:5px"><b>Falhas</b><span>104 · 3,2%</span></div><div class="bar-track"><div class="bar-fill" style="width:3.2%;background:#ef4444"></div></div></div>' +
-          '</div>', { sub: 'Funil de lembretes no mês' }) +
-        panel('Modelo de mensagem', '<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:14px;font-size:.86rem;line-height:1.6">' +
-          '<div style="display:flex;gap:8px;margin-bottom:10px"><span class="avatar" style="background:#22c55e;width:26px;height:26px;font-size:.62rem">PH</span>' +
-          '<span style="font-weight:600;color:var(--navy)">PastorHub · Pastor</span></div>' +
-          'Olá {{nome}}! Passando para lembrar do seu atendimento pastoral hoje às {{hora}} no {{local}}. Responda 1 para confirmar. Deus abençoe!' +
-          '<div style="margin-top:12px;display:flex;justify-content:flex-end"><span style="background:#fff;border:1px solid #bbf7d0;border-radius:10px;padding:6px 10px;font-size:.82rem">1</span></div>' +
-          '</div>' +
-          '<div style="font-size:.8rem;color:var(--muted);margin-top:10px">Resposta "1" atualiza automaticamente o status do atendimento para <b>Confirmado</b> no app.</div>',
-          { sub: 'Template principal aprovado pela Meta' }) +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+        '<button class="btn btn-outline btn-sm" type="button" data-action="wa-atualizar" aria-label="Atualizar status da conexão">' + ic('refresh-cw', 'icon-sm') + 'Atualizar status</button>' +
+        '<button class="btn btn-primary btn-sm" type="button" data-action="wa-iniciar" aria-label="Conectar WhatsApp e gerar QR code"' + (WA.ocupado ? ' disabled' : '') + '>' + ic('qr-code', 'icon-sm') + (WA.ocupado === 'iniciar' ? 'Gerando QR…' : 'Conectar / gerar QR') + '</button>' +
+        '<button class="btn btn-outline btn-sm" type="button" data-action="wa-desconectar"' + (WA.ocupado || !conectado ? ' disabled' : '') + '>' + ic('log-out', 'icon-sm') + 'Desconectar</button>' +
+        '<button class="btn btn-outline btn-sm" type="button" data-action="wa-agendar"' + (WA.ocupado ? ' disabled' : '') + '>' + ic('calendar', 'icon-sm') + 'Agendar lembretes de hoje</button>' +
       '</div>' +
+      (qr ? '<div style="margin-top:14px;display:flex;gap:14px;align-items:center;flex-wrap:wrap">' +
+        '<img src="' + esc(qr) + '" alt="QR code para conectar o WhatsApp da igreja" width="220" height="220" style="border:1px solid var(--line);border-radius:12px;background:#fff;padding:8px">' +
+        '<div style="font-size:.82rem;color:var(--muted);max-width:260px">Abra o WhatsApp no celular → <b>Aparelhos conectados</b> → <b>Conectar aparelho</b> e aponte para o código. Ele expira em poucos minutos.</div></div>' : '') +
+      '<div class="info-box lime" style="margin-top:12px;margin-bottom:0"><span>Confirmações respondidas com <b>1</b> atualizam o atendimento automaticamente; <b>sair</b> ou <b>parar</b> grava opt-out e cancela a fila.</span></div>',
+      { sub: 'Servidor Node/Docker com sessão persistida — o token nunca chega ao navegador' });
 
-      panel('Lembretes enviados', '<div class="table-wrap"><table class="data"><thead><tr>' +
-        '<th>Membro</th><th>Quando</th><th>Status</th><th style="text-align:center">Resposta</th><th>Envio</th><th></th>' +
-        '</tr></thead><tbody>' + rows + '</tbody></table></div>', { flush: true }) +
+    const painelEnvio = panel('Enviar mensagem avulsa',
+      '<div class="field"><label for="wa-fone">WhatsApp (DDD + número)</label>' +
+        '<input id="wa-fone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(11) 98765-4321"></div>' +
+      '<div class="field"><label for="wa-msg">Mensagem</label>' +
+        '<textarea id="wa-msg" rows="4" maxlength="4096" placeholder="Escreva a mensagem pastoral…"></textarea></div>' +
+      '<button class="btn btn-primary" type="button" data-action="wa-enviar">' + ic('send', 'icon-sm') + 'Enviar agora</button>',
+      { sub: 'Fila com idempotência e retry; o telefone precisa ter WhatsApp' });
 
-      panel('Templates do bot', '<div class="table-wrap"><table class="data"><thead><tr>' +
-        '<th>Template</th><th>Canal</th><th style="text-align:center">Envios</th><th style="text-align:center">Ativo</th>' +
-        '</tr></thead><tbody>' + templates.map((t) =>
-        '<tr><td><b style="color:var(--navy)">' + esc(t.nome) + '</b></td><td>' + esc(t.canal) + '</td>' +
-        '<td style="text-align:center">' + t.envios.toLocaleString('pt-BR') + '</td>' +
-        '<td style="text-align:center">' + switchBox(t.ativo, 'wa-' + t.nome) + '</td></tr>').join('') +
-        '</tbody></table></div>', { flush: true, sub: 'Templates exigem aprovação prévia da Meta Business' });
+    const linhasLog = envios.length ? envios.map((e) =>
+      '<tr><td><b style="color:var(--navy)">' + esc(e.telefone || '—') + '</b>' +
+        (e.template ? '<div style="font-size:.74rem;color:var(--muted)">' + esc(e.template) + '</div>' : '') + '</td>' +
+      '<td style="max-width:340px;font-size:.82rem">' + esc((e.mensagem || '').slice(0, 140)) + '</td>' +
+      '<td>' + waStatusTag(e.status) + '</td>' +
+      '<td style="font-size:.78rem;color:var(--muted);white-space:nowrap">' + esc(waFmtData(e.enviado_em || e.criado_em)) + '</td>' +
+      '<td style="font-size:.76rem;color:var(--red)">' + esc(e.erro || '—') + '</td></tr>').join('')
+      : '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:26px">Nenhum envio ainda. Use o formulário acima ou agende os lembretes do dia.</td></tr>';
+
+    const painelLog = panel('Envios recentes',
+      '<div class="table-wrap"><table class="data"><thead><tr>' +
+        '<th>Telefone</th><th>Mensagem</th><th>Status</th><th>Envio</th><th>Erro</th>' +
+      '</tr></thead><tbody>' + linhasLog + '</tbody></table></div>', { flush: true, sub: 'Últimos 30 envios do tenant' });
+
+    const painelTemplates = panel('Modelos de mensagem',
+      '<div class="table-wrap"><table class="data"><thead><tr><th>Modelo</th><th>Mensagem</th><th></th></tr></thead><tbody>' +
+        templates.map((t) =>
+          '<tr><td><b style="color:var(--navy)">' + esc(t.nome) + '</b></td>' +
+          '<td style="font-size:.82rem;max-width:420px">' + esc(t.corpo) + '</td>' +
+          '<td><button class="btn btn-outline btn-sm" type="button" data-action="wa-template" data-id="' + esc(t.id) + '">Usar</button></td></tr>').join('') +
+      '</tbody></table></div>', { flush: true, sub: 'Sem aprovação externa: o WPPConnect envia pela sessão conectada' });
+
+    const linhasOptout = WA.optout.length ? WA.optout.map((o) =>
+      '<tr><td><b style="color:var(--navy)">' + esc(o.telefone) + '</b></td>' +
+      '<td style="font-size:.82rem">' + esc(o.motivo || '—') + '</td>' +
+      '<td style="font-size:.78rem;color:var(--muted)">' + esc(waFmtData(o.criado_em)) + '</td>' +
+      '<td><button class="icon-btn danger" type="button" data-action="wa-opt-remover" data-fone="' + esc(o.telefone) + '" aria-label="Remover opt-out de ' + esc(o.telefone) + '" title="Remover opt-out">' + ic('trash-2') + '</button></td></tr>').join('')
+      : '<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:22px">Ninguém pediu para sair. Bom sinal.</td></tr>';
+
+    const painelOptout = panel('Opt-out (não perturbe)',
+      '<div class="field-row" style="align-items:flex-end">' +
+        '<div class="field" style="flex:1"><label for="wa-opt-fone">Telefone</label>' +
+          '<input id="wa-opt-fone" type="tel" inputmode="tel" placeholder="(11) 98765-4321"></div>' +
+        '<div class="field" style="flex:1"><label for="wa-opt-motivo">Motivo (opcional)</label>' +
+          '<input id="wa-opt-motivo" placeholder="Pedido do membro"></div>' +
+        '<button class="btn btn-outline" type="button" data-action="wa-opt-add">Adicionar</button>' +
+      '</div>' +
+      '<div class="table-wrap"><table class="data"><thead><tr><th>Telefone</th><th>Motivo</th><th>Desde</th><th></th></tr></thead><tbody>' + linhasOptout + '</tbody></table></div>',
+      { sub: 'A fila ignora e cancela qualquer envio para estes números' });
+
+    return aviso + carregando +
+      '<div class="kpi-grid">' +
+        kpi('Mensagens', (resumo.total || 0).toLocaleString('pt-BR'), demo ? 'dados ilustrativos' : 'fila + histórico', 'message', 'b-lime') +
+        kpi('Taxa de entrega', taxa, entregues.toLocaleString('pt-BR') + ' entregues/lidas', 'activity', 'b-navy') +
+        kpi('Confirmadas', confirmadas, 'respostas "1" no atendimento', 'check-circle', 'b-blue') +
+        kpi('Falhas', (resumo.falhou || 0).toLocaleString('pt-BR'), 'após 3 tentativas', 'alert-circle', 'b-amber') +
+      '</div>' +
+      painelConexao + painelEnvio + painelLog + painelTemplates + painelOptout;
+  };
+
+  Actions['wa-atualizar'] = async function () {
+    WA.carregado = false;
+    await carregarWhatsApp(true);
+    toast('Status do WhatsApp atualizado', 'ok');
+  };
+
+  Actions['wa-iniciar'] = async function () {
+    WA.ocupado = 'iniciar';
+    WA.qr = null;
+    if (state.section === 'whatsapp') render();
+    const r = await waChamar({ acao: 'iniciar' });
+    WA.ocupado = '';
+    if (!r.ok && !r.qrcode) {
+      toast(r.erro || 'Não foi possível iniciar a sessão.', 'err');
+    } else {
+      WA.qr = r.qrcode || null;
+      toast(r.qrcode ? 'QR code gerado. Leia no WhatsApp da igreja.' : 'Sessão iniciada.', 'ok');
+    }
+    WA.carregado = false;
+    await carregarWhatsApp(true);
+  };
+
+  Actions['wa-desconectar'] = function () {
+    confirmAction('Desconectar WhatsApp', 'A sessão será encerrada no servidor. Os lembretes ficam na fila até reconectar.', async function () {
+      const r = await waChamar({ acao: 'desconectar' });
+      toast(r.ok ? 'WhatsApp desconectado' : (r.erro || 'Falha ao desconectar'), r.ok ? 'ok' : 'err');
+      WA.qr = null;
+      WA.carregado = false;
+      await carregarWhatsApp(true);
+    });
+  };
+
+  Actions['wa-enviar'] = async function () {
+    const fone = (document.getElementById('wa-fone') || {}).value || '';
+    const msg = (document.getElementById('wa-msg') || {}).value || '';
+    if (!fone.trim() || msg.trim().length < 5) {
+      toast('Informe o telefone e uma mensagem com pelo menos 5 caracteres.', 'err');
+      return;
+    }
+    waOcupar('[data-action="wa-enviar"]', 'Enviando…');
+    const r = await waChamar({ acao: 'enviar', telefone: fone, mensagem: msg });
+    toast(r.ok ? (r.duplicado ? 'Mensagem já estava na fila' : 'Mensagem enviada') : (r.erro || 'Falha no envio'), r.ok ? 'ok' : 'err');
+    if (r.ok) {
+      const campo = document.getElementById('wa-msg');
+      if (campo) campo.value = '';
+    }
+    WA.carregado = false;
+    await carregarWhatsApp(true);
+  };
+
+  Actions['wa-agendar'] = async function () {
+    WA.ocupado = 'agendar';
+    if (state.section === 'whatsapp') render();
+    const r = await waChamar({ acao: 'agendar-hoje' });
+    WA.ocupado = '';
+    toast(r.ok
+      ? r.enfileirados + ' lembrete(s) enfileirado(s), ' + (r.enviados || 0) + ' enviado(s)'
+      : (r.erro || 'Falha ao agendar lembretes'), r.ok ? 'ok' : 'err');
+    WA.carregado = false;
+    await carregarWhatsApp(true);
+  };
+
+  Actions['wa-template'] = function (el) {
+    const t = (WA.templates || WA_TEMPLATES_PADRAO).find((x) => x.id === el.dataset.id);
+    const campo = document.getElementById('wa-msg');
+    if (t && campo) {
+      campo.value = t.corpo;
+      campo.focus();
+      toast('Modelo carregado no formulário', 'ok');
+    }
+  };
+
+  Actions['wa-opt-add'] = async function () {
+    const fone = (document.getElementById('wa-opt-fone') || {}).value || '';
+    const motivo = (document.getElementById('wa-opt-motivo') || {}).value || '';
+    if (!fone.trim()) { toast('Informe o telefone do opt-out.', 'err'); return; }
+    const r = await waChamar({ acao: 'optout', subacao: 'adicionar', telefone: fone, motivo: motivo });
+    toast(r.ok ? 'Opt-out registrado' : (r.erro || 'Falha ao registrar opt-out'), r.ok ? 'ok' : 'err');
+    WA.carregado = false;
+    await carregarWhatsApp(true);
+  };
+
+  Actions['wa-opt-remover'] = async function (el) {
+    const r = await waChamar({ acao: 'optout', subacao: 'remover', telefone: el.dataset.fone });
+    toast(r.ok ? 'Opt-out removido' : (r.erro || 'Falha ao remover'), r.ok ? 'ok' : 'err');
+    WA.carregado = false;
+    await carregarWhatsApp(true);
   };
 
   window.AdminAPI.SESSOES_MEET = SESSOES_MEET;

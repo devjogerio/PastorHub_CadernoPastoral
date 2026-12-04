@@ -80,19 +80,26 @@ Legenda de esforço: P = meio período · M = 1–2 dias · G = 3–5 dias · XG
 
 ---
 
-## Etapa F2 — WhatsApp Cloud API
+## Etapa F2 — WhatsApp real (WPPConnect self-hosted)
 
-### F2.1 Setup Meta (P, administrativo)
-- Conta Business, número, templates pt-BR aprovados (lembrete, confirmação, cobrança).
+> A Meta Cloud API oficial foi trocada pelo **WPPConnect Server** (self-hosted,
+> REST sobre WhatsApp Web) para colocar lembretes no ar sem depender de aprovação
+> de templates. Setup e operação: `docs/whatsapp-wppconnect.md`.
+
+### F2.1 Setup WPPConnect (P, administrativo/manual)
+- [x] Documentar Docker + `.env` (`SECRET_KEY`, `WEBHOOK_URL`, `WEBHOOK_ALLOWED_URLS`, volume de sessão) e secrets da Edge — `docs/whatsapp-wppconnect.md`.
+- [ ] Subir a instância, parear o número por QR e cadastrar os secrets (`WPPCONNECT_URL`, `WPPCONNECT_SECRET`, `WPP_WEBHOOK_SECRET`).
 
 ### F2.2 Envio server-side (G)
-- Edge `whatsapp-send` (fila + retry + idempotência por `mensagem_id`), token via secrets, nunca na URL.
-- **Validação:** envio real para número de teste; webhook de status atualiza entrega.
+- [x] Edge `whatsapp` (fila + retry/backoff + idempotência) e `whatsapp-webhook` (ACK/confirmação), token via secrets, nunca na URL do cliente.
+- [x] Migração `0004_whatsapp_wppconnect.sql` (`whatsapp_envios`, `whatsapp_optout`, `atendimentos.telefone`/`confirmado_em`, RLS).
+- **Validação:** envio real para número de teste; webhook de status atualiza entrega (manual).
 
 ### F2.3 Agendador e confirmações (M)
-- Cron (Supabase pg_cron/Edge scheduled) diário: lembretes do dia → fila; webhook de resposta do membro → status do atendimento.
-- Painel: conexão, templates, log de envios, opt-out.
-- **Aceite:** lembrete real → confirmação refletida no app (estático e React).
+- [x] `agendar-hoje`/`processar` com janela em `America/Sao_Paulo`, chave `<atendimento>:lembrete:<dia>` e cron `pg_cron`/`pg_net` documentado.
+- [x] Webhook de resposta do membro (`1`/`sim`/`confirmo`) grava `confirmado_em`; `sair`/`parar` grava opt-out e cancela a fila.
+- [x] Painel: conexão/QR, templates, log de envios, opt-out e envio avulso; app React ganhou botão de lembrete por atendimento.
+- **Aceite (manual):** lembrete real → confirmação refletida no app (estático e React).
 
 ---
 
