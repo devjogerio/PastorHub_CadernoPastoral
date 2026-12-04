@@ -7,6 +7,7 @@
   - `0002_ia_producao.sql` — fair-use de IA (`ia_consumo`), `profiles.plano`, marcação `gerado_ia`.
   - `0003_rag_pgvector.sql` — extensão vector, `rag_documentos`/`rag_chunks` (768d) e RPC `rag_buscar`.
   - `0004_whatsapp_wppconnect.sql` — fila de WhatsApp (`whatsapp_envios`), opt-out e `atendimentos.telefone`/`confirmado_em`.
+  - `0005_meet_ai.sql` — sessões do Meet AI (`meet_sessoes`), consentimento LGPD, retenção e RLS.
 - `src/supabase/functions/` — Edge Functions (Deno), fora do `tsc` do app:
   - `ai-proxy/` — proxy de IA (chaves ficam em `Deno.env`, nunca no cliente).
   - `generate-sermon/` — geração real de sermões (5 tipos × 6 tons, JSON estruturado, fair-use, telemetria).
@@ -14,11 +15,17 @@
   - `rag-search/` — busca vetorial por cosine via RPC `rag_buscar` (citações `[1] [2]`).
   - `whatsapp/` — proxy autenticado do WPPConnect (status, QR, envio, fila, opt-out, agendador).
   - `whatsapp-webhook/` — recebe `onack`/`onmessage` do WPPConnect (token na query string; deploy com `--no-verify-jwt`).
+  - `meet-ai/` — transcrição (Whisper) + relatório pastoral confidencial (fair-use, LGPD, retenção).
 
 ## WhatsApp
 
 O passo a passo (Docker do WPPConnect, secrets, QR, cron e teste manual) está em
 `docs/whatsapp-wppconnect.md`.
+
+## Meet AI
+
+O fluxo (áudio → Whisper → relatório), ações da Edge, fair-use, LGPD e teste
+manual estão em `docs/meet-ai.md`.
 
 ## Aplicar migrações
 

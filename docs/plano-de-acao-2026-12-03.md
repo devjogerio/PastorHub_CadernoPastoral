@@ -105,16 +105,22 @@ Legenda de esforço: P = meio período · M = 1–2 dias · G = 3–5 dias · XG
 
 ## Etapa F3 — Meet AI real
 
-### F3.1 Áudio + ASR (XG)
-- `getUserMedia`/`MediaRecorder` na sessão; upload em chunks para Edge `meet-ai`; ASR com diarização (Whisper API ou Deepgram) → turnos Pastor/Membro.
-- **Validação:** sessão de 10 min transcrita com turnos corretos.
+### F3.1 Áudio + ASR (XG) — concluído no código (2026-12-04)
+- [x] `getUserMedia`/`MediaRecorder` na tela `MeetPage` (até 15 min, timer, parada automática, fallback para transcrição colada).
+- [x] Upload em uma requisição base64 para a Edge `meet-ai`; ASR `whisper-1` em pt-BR com diarização aproximada (turnos Pastor/Membro/indefinido).
+- **Validação manual pendente:** sessão de 10 min transcrita com turnos coerentes (exige deploy + `OPENAI_API_KEY`).
 
-### F3.2 Análise e relatório (G)
-- Edge: sentimentos (geral, picos), orientações, relatório PDF/TXT; histórico de cuidado persistido.
+### F3.2 Análise e relatório (G) — concluído no código (2026-12-04)
+- [x] Edge `meet-ai`: resumo, sentimento, score, picos, orientações, encaminhamentos e risco; piso de segurança por palavras-chave.
+- [x] Histórico em `meet_sessoes` com retenção (`expira_em`), exclusão pelo pastor e fair-use por plano (offline 0 · premium 2 · igreja 5/dia).
+- [x] Exportação TXT e PDF (HTML A4) reais na tela; relatório marcado como confidencial.
 - **Aceite:** relatório confidencial gerado e exportado; consentimento gravado por sessão (LGPD).
 
-### F3.3 Privacidade (P)
-- Aviso de gravação, opt-in por sessão, anonimização option, retenção configurável.
+### F3.3 Privacidade (P) — concluído no código (2026-12-04)
+- [x] Aviso de gravação, opt-in por sessão (`consentimento` obrigatório na Edge e no banco), retenção configurável (1–3650 dias, padrão 90).
+- [x] Áudio não é persistido; exclusão definitiva via `excluir` e limpeza opcional por `pg_cron`.
+- **Deploy manual:** `supabase db push` (0001→0005), `supabase secrets set OPENAI_API_KEY`, `supabase functions deploy meet-ai`.
+- Documentação: `docs/meet-ai.md`.
 
 ---
 

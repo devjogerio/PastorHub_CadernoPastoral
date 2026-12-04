@@ -34,6 +34,9 @@ const MobileSermoes = lazy(() =>
     default: m.MobileSermoes,
   })),
 );
+const MeetPage = lazy(() =>
+  import('./features/meet/MeetPage').then((m) => ({ default: m.MeetPage })),
+);
 const MobileSearch = lazy(() =>
   import('./components/MobileSearch').then((m) => ({ default: m.MobileSearch })),
 );
@@ -151,6 +154,8 @@ export default function App() {
         return <MobileAgenda />;
       case 'atendimentos':
         return <MobileAtendimentos />;
+      case 'meet':
+        return <MeetPage />;
       case 'sermoes':
         return <MobileSermoes />;
       case 'biblioteca':
