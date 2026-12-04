@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /js/
+
+Sitemap: https://devjogerio.github.io/PastorHub_CadernoPastoral/pastorhub-static/sitemap.xml

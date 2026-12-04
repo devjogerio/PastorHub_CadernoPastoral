@@ -27,6 +27,12 @@ import {
 import { formatarPreco, lerPlanos, salvarPix, salvarPlanos, type Plano } from '../../lib/planos';
 import { isSupabaseConfigured } from '../../lib/supabase';
 import { relatorioPagamentos } from '../../lib/supabase/pagamentos';
+import {
+  consumoIA,
+  metricasAdmin,
+  type MetricasAdmin,
+  type PontoConsumo,
+} from '../../lib/supabase/adminRelatorios';
 import { toast } from 'sonner@2.0.3';
 import { AdminBusca } from './AdminBusca';
 import { montarIndiceAdmin } from './busca';
@@ -575,6 +581,131 @@ function PlanosPage() {
   );
 }
 
+function RelatoriosPage() {
+  const [metricas, setMetricas] = useState<MetricasAdmin | null>(null);
+  const [serie, setSerie] = useState<PontoConsumo[]>([]);
+  const [erro, setErro] = useState('');
+  const [carregando, setCarregando] = useState(true);
+
+  useEffect(() => {
+    if (!isSupabaseConfigured()) {
+      setCarregando(false);
+      return;
+    }
+    Promise.all([metricasAdmin(), consumoIA(7)])
+      .then(([m, c]) => {
+        setMetricas(m);
+        setSerie(c.serie || []);
+      })
+      .catch((e) => setErro((e as Error).message))
+      .finally(() => setCarregando(false));
+  }, []);
+
+  if (!isSupabaseConfigured()) {
+    return (
+      <p className="rounded-xl border border-dashed border-line bg-soft p-4 text-sm text-muted-foreground">
+        Configure <code>VITE_SUPABASE_URL</code> e <code>VITE_SUPABASE_ANON_KEY</code> para ver as
+        métricas reais (usuários, MRR, beta, custo de IA).
+      </p>
+    );
+  }
+  if (carregando) {
+    return <p className="text-sm text-muted-foreground">Carregando relatórios…</p>;
+  }
+  if (erro || !metricas) {
+    return (
+      <p className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+        {erro || 'Não foi possível carregar os relatórios.'} Verifique se o perfil é admin e a
+        Edge <code>admin-relatorios</code> está publicada.
+      </p>
+    );
+  }
+
+  const picoCusto = Math.max(...serie.map((p) => p.custo), 0.01);
+
+  return (
+    <div className="space-y-5">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {[
+          { label: 'Usuários', valor: metricas.usuarios.total.toLocaleString('pt-BR'), cor: '#002645', sub: `+${metricas.usuarios.novos30d} em 30 dias` },
+          { label: 'MRR', valor: formatarPreco(metricas.assinaturas.mrr), cor: '#95C121', sub: `${metricas.assinaturas.ativas} ativas · churn ${metricas.assinaturas.churn}%` },
+          { label: 'Beta (lista)', valor: metricas.beta.total.toLocaleString('pt-BR'), cor: '#3261AB', sub: `${metricas.beta.convidados} convidados` },
+          { label: 'Custo IA (30d)', valor: formatarPreco(metricas.ia.custo30d), cor: '#a855f7', sub: `${metricas.ia.chamadas30d} chamadas · limite ${formatarPreco(metricas.ia.limite)}` },
+        ].map((item) => (
+          <article key={item.label} className="rounded-xl border border-line bg-white p-4">
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{item.label}</p>
+            <p className="mt-1 text-xl font-bold" style={{ color: item.cor }}>{item.valor}</p>
+            <p className="text-[11px] text-muted-foreground">{item.sub}</p>
+          </article>
+        ))}
+      </div>
+
+      {metricas.alertas.length > 0 && (
+        <div className="space-y-2">
+          {metricas.alertas.map((alerta, i) => (
+            <div
+              key={`alerta-${i}`}
+              className={`rounded-xl border p-3 text-sm ${
+                alerta.nivel === 'critico'
+                  ? 'border-red-200 bg-red-50 text-red-800'
+                  : 'border-amber-200 bg-amber-50 text-amber-900'
+              }`}
+              role="alert"
+            >
+              {alerta.mensagem}
+            </div>
+          ))}
+        </div>
+      )}
+
+      <article className="rounded-xl border border-line bg-white p-4">
+        <h3 className="text-sm font-semibold text-primary">Custo de IA · últimos 7 dias</h3>
+        <div className="mt-3 flex items-end gap-2" style={{ height: 120 }}>
+          {serie.map((ponto) => (
+            <div key={ponto.dia} className="flex flex-1 flex-col items-center justify-end gap-1">
+              <span className="text-[10px] text-muted-foreground">
+                {ponto.custo ? ponto.custo.toFixed(2) : ''}
+              </span>
+              <div
+                className="w-full max-w-10 rounded-t-md bg-[#3261AB]"
+                style={{ height: `${Math.max(2, (ponto.custo / picoCusto) * 90)}px` }}
+                title={`${ponto.dia}: ${ponto.chamadas} chamadas, R$ ${ponto.custo.toFixed(4)}`}
+              />
+              <span className="text-[10px] text-muted-foreground">{ponto.dia.slice(8)}</span>
+            </div>
+          ))}
+        </div>
+      </article>
+
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+        <article className="rounded-xl border border-line bg-white p-4">
+          <h3 className="text-sm font-semibold text-primary">Assinaturas por status</h3>
+          {Object.entries(metricas.assinaturas.porStatus).length === 0 ? (
+            <p className="mt-2 text-sm text-muted-foreground">Nenhuma assinatura registrada ainda.</p>
+          ) : (
+            <div className="mt-2 space-y-1">
+              {Object.entries(metricas.assinaturas.porStatus).map(([status, qtd]) => (
+                <div key={status} className="flex items-center justify-between text-sm">
+                  <span className="capitalize text-foreground/80">{status}</span>
+                  <b className="text-primary">{qtd}</b>
+                </div>
+              ))}
+            </div>
+          )}
+        </article>
+        <article className="rounded-xl border border-line bg-white p-4">
+          <h3 className="text-sm font-semibold text-primary">WhatsApp (30 dias)</h3>
+          <div className="mt-2 space-y-1 text-sm">
+            <div className="flex items-center justify-between"><span className="text-foreground/80">Enviados/entregues</span><b className="text-primary">{metricas.whatsapp.enviados30d}</b></div>
+            <div className="flex items-center justify-between"><span className="text-foreground/80">Falhas</span><b className="text-primary">{metricas.whatsapp.falhas30d}</b></div>
+            <div className="flex items-center justify-between"><span className="text-foreground/80">Confirmações por resposta</span><b className="text-primary">{metricas.whatsapp.confirmacoes}</b></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  );
+}
+
 export function AdminPage() {
   const [tab, setTab] = useState('painel');
   const indiceBusca = useMemo(
@@ -586,6 +717,7 @@ export function AdminPage() {
     { key: 'painel', rotulo: 'Painel' },
     { key: 'financeiro', rotulo: 'Financeiro' },
     { key: 'planos', rotulo: 'Planos' },
+    { key: 'relatorios', rotulo: 'Relatórios' },
   ] as const;
 
   return (
@@ -608,7 +740,7 @@ export function AdminPage() {
       <AdminBusca itens={indiceBusca} />
 
       <Tabs value={tab} onValueChange={setTab}>
-        <TabsList className="grid w-full grid-cols-3">
+        <TabsList className="grid w-full grid-cols-4">
           {tabs.map((item) => (
             <TabsTrigger key={item.key} value={item.key}>
               {item.rotulo}
@@ -651,6 +783,19 @@ export function AdminPage() {
             </CardHeader>
             <CardContent>
               <PlanosPage />
+            </CardContent>
+          </Card>
+        </TabsContent>
+        <TabsContent value="relatorios">
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="flex items-center gap-2 text-base">
+                <Database className="h-4 w-4 text-primary" />
+                Relatórios
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <RelatoriosPage />
             </CardContent>
           </Card>
         </TabsContent>

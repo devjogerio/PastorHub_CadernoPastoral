@@ -9,6 +9,7 @@
   - `0004_whatsapp_wppconnect.sql` — fila de WhatsApp (`whatsapp_envios`), opt-out e `atendimentos.telefone`/`confirmado_em`.
   - `0005_meet_ai.sql` — sessões do Meet AI (`meet_sessoes`), consentimento LGPD, retenção e RLS.
   - `0006_pagamentos.sql` — `assinaturas`, `pagamentos_cobrancas` e `pagamentos_eventos` (Asaas/Mercado Pago).
+  - `0007_beta.sql` — lista de espera do beta fechado (`beta_inscricoes`), escrita só via service role.
 - `src/supabase/functions/` — Edge Functions (Deno), fora do `tsc` do app:
   - `ai-proxy/` — proxy de IA (chaves ficam em `Deno.env`, nunca no cliente).
   - `generate-sermon/` — geração real de sermões (5 tipos × 6 tons, JSON estruturado, fair-use, telemetria).
@@ -19,6 +20,8 @@
   - `meet-ai/` — transcrição (Whisper) + relatório pastoral confidencial (fair-use, LGPD, retenção).
   - `pagamentos/` — assinaturas Asaas/Mercado Pago (checkout, cobranças, ciclo, bloqueio, relatório admin).
   - `pagamentos-webhook/` — conciliação idempotente dos webhooks (token + HMAC; deploy com `--no-verify-jwt`).
+  - `beta/` — inscrição pública na lista de espera (honeypot + rate limit; deploy com `--no-verify-jwt`).
+  - `admin-relatorios/` — métricas da proposta e custo de IA (exclusivo de `profiles.papel = 'admin'`).
 
 ## WhatsApp
 
@@ -34,6 +37,13 @@ manual estão em `docs/meet-ai.md`.
 
 Gateways (Asaas/Mercado Pago), secrets, webhooks, ciclo de cobrança e teste em
 sandbox estão em `docs/pagamentos.md`.
+
+## Beta e relatórios (F6)
+
+- Lista de espera: formulário no site (`#beta`) → Edge pública `beta` →
+  `beta_inscricoes` (leitura para admins via RLS).
+- Métricas/custo de IA: Edge `admin-relatorios` → Admin → aba Relatórios;
+  alerta por `ALERTA_CUSTO_IA_BRL`. Detalhes em `docs/observabilidade.md`.
 
 ## Aplicar migrações
 

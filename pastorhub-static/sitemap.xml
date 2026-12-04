@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://devjogerio.github.io/PastorHub_CadernoPastoral/pastorhub-static/site.html</loc>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://devjogerio.github.io/PastorHub_CadernoPastoral/pastorhub-static/index.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://devjogerio.github.io/PastorHub_CadernoPastoral/pastorhub-static/docs/termos-de-uso.html</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://devjogerio.github.io/PastorHub_CadernoPastoral/pastorhub-static/docs/politica-privacidade.html</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://devjogerio.github.io/PastorHub_CadernoPastoral/pastorhub-static/docs/proposta-investimento.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://devjogerio.github.io/PastorHub_CadernoPastoral/pastorhub-static/docs/manual-usuario.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+</urlset>

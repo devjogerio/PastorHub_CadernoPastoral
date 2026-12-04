@@ -7,6 +7,18 @@
   <meta name="theme-color" content="#002645">
   <meta name="description" content="PastorHub — A Agenda Digital do Pastor Brasileiro. Plataforma com IA para sermões, tele-aconselhamento via Google Meet, WhatsApp, agenda, atendimentos e gestão pastoral.">
   <title>PastorHub — A Agenda do Pastor Brasileiro | Proposta de Investimento</title>
+  <link rel="canonical" href="https://devjogerio.github.io/PastorHub_CadernoPastoral/pastorhub-static/site.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:site_name" content="PastorHub">
+  <meta property="og:title" content="PastorHub — A Agenda do Pastor Brasileiro">
+  <meta property="og:description" content="Sermões com IA, agenda, atendimentos, WhatsApp e aconselhamento em um só app. Entre na lista do beta fechado.">
+  <meta property="og:url" content="https://devjogerio.github.io/PastorHub_CadernoPastoral/pastorhub-static/site.html">
+  <meta property="og:image" content="https://devjogerio.github.io/PastorHub_CadernoPastoral/pastorhub-static/docs/app-frame.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="PastorHub — A Agenda do Pastor Brasileiro">
+  <meta name="twitter:description" content="Sermões com IA, agenda, atendimentos, WhatsApp e aconselhamento em um só app.">
+  <meta name="robots" content="index, follow">
   <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
@@ -28,6 +40,7 @@
         <a href="#mercado">Mercado</a>
         <a href="#planos">Planos</a>
         <a href="#investimento">Investimento</a>
+        <a href="#beta">Beta</a>
       </nav>
 
       <div class="header-cta">
@@ -490,6 +503,44 @@
       </div>
     </section>
 
+    <!-- ===== Beta fechado (F6.1) ===== -->
+    <section class="section animate-fade-up" id="beta">
+      <div class="container narrow">
+        <header class="section-head">
+          <span class="eyebrow">Beta Fechado</span>
+          <h2>Entre na lista de espera</h2>
+          <p>Primeira turma de 20–50 pastores: acesso antecipado, canal direto com a equipe e preço de fundador.</p>
+        </header>
+        <form class="beta-form" id="beta-form" novalidate>
+          <div class="beta-grid">
+            <div class="beta-field">
+              <label for="beta-nome">Nome</label>
+              <input id="beta-nome" name="nome" type="text" required maxlength="120" autocomplete="name" placeholder="Pr. João Silva">
+            </div>
+            <div class="beta-field">
+              <label for="beta-email">E-mail</label>
+              <input id="beta-email" name="email" type="email" required maxlength="160" autocomplete="email" placeholder="pastor@igreja.com">
+            </div>
+            <div class="beta-field">
+              <label for="beta-igreja">Igreja (opcional)</label>
+              <input id="beta-igreja" name="igreja" type="text" maxlength="160" autocomplete="organization" placeholder="Igreja Batista Central">
+            </div>
+            <div class="beta-field">
+              <label for="beta-cidade">Cidade (opcional)</label>
+              <input id="beta-cidade" name="cidade" type="text" maxlength="120" placeholder="São Paulo - SP">
+            </div>
+          </div>
+          <input type="text" name="site" id="beta-site" class="beta-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <div class="beta-actions">
+            <button type="submit" class="btn lime lg" id="beta-enviar">Quero participar do beta</button>
+            <a class="btn outline" href="https://wa.me/5500000000000" target="_blank" rel="noopener">Falar com a equipe</a>
+          </div>
+          <p class="beta-status" id="beta-status" role="status" aria-live="polite"></p>
+          <p class="beta-legal">Ao enviar você concorda com os <a href="docs/termos-de-uso.html">Termos de Uso</a> e a <a href="docs/politica-privacidade.html">Política de Privacidade</a>.</p>
+        </form>
+      </div>
+    </section>
+
     <!-- ===== CTA ===== -->
     <section class="cta animate-fade-up">
       <div class="container cta-inner">
@@ -523,7 +574,12 @@
         <h4>Documentos Apresentação</h4>
         <a href="docs/proposta-investimento.html">Proposta de Investimento</a><a href="docs/apresentacao.html">Deck de Apresentação</a><a href="docs/biblioteca.html">Biblioteca Digital</a>
       </div>
-      
+      <div>
+        <h4>Legal (LGPD)</h4>
+        <a href="docs/termos-de-uso.html">Termos de Uso</a>
+        <a href="docs/politica-privacidade.html">Política de Privacidade</a>
+        <a href="#beta">Beta fechado</a>
+      </div>
     </div>
     <div class="container footer-bottom">
       <p>© 2026 PastorHub. Todos os direitos reservados. Feito com <svg class="site-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" role="img"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg> para pastores.</p>
@@ -531,9 +587,11 @@
   </footer>
 
   <script src="js/utils.js?v=1"></script>
+  <script src="js/config.js"></script>
   <script src="js/investidor.js?v=2"></script>
   <script src="js/site-icons.js?v=2"></script>
   <script src="js/site.js?v=2"></script>
+  <script src="js/beta.js?v=1"></script>
   <script src="js/demo.js"></script>
 </body>
 </html>

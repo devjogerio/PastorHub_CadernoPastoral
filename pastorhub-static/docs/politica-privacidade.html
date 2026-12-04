@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Política de privacidade do PastorHub — Caderno do Pastor. Como coletamos, usamos, protegemos e excluímos dados pessoais e sensíveis (LGPD).">
+  <title>PastorHub · Política de Privacidade</title>
+  <link rel="stylesheet" href="../css/docs.css?v=4">
+</head>
+<body>
+
+  <div class="doc-toolbar">
+    <div class="t-left">
+      <a href="../site.html">← Site</a>
+      <a href="termos-de-uso.html">Termos de Uso</a>
+      <a href="manual-usuario.html">Manual</a>
+    </div>
+    <div class="t-right"><button class="btn-doc" onclick="window.print()">Imprimir / Salvar em PDF</button></div>
+  </div>
+
+  <article class="doc">
+    <header class="cover">
+      <span class="kicker">Documento público · LGPD</span>
+      <h1>Política de Privacidade</h1>
+      <p class="sub">PastorHub — Caderno do Pastor</p>
+      <p class="tagline">Como tratamos dados pessoais e sensíveis — inclusive o dado religioso, que a LGPD considera sensível.</p>
+      <div class="cover-meta">
+        <div><div class="m-label">Versão</div><div class="m-value">1.0 · dezembro de 2026</div></div>
+        <div><div class="m-label">Base legal</div><div class="m-value">Consentimento + execução de contrato</div></div>
+        <div><div class="m-label">Encarregado (DPO)</div><div class="m-value">contato@pastorhub.app</div></div>
+      </div>
+    </header>
+
+    <section class="page">
+      <h2 class="doc-h"><span class="n">1</span> Quais dados tratamos</h2>
+      <ul>
+        <li><b>Conta:</b> nome, e-mail, igreja (opcional), provedor de login (e-mail/Google).</li>
+        <li><b>Conteúdo pastoral:</b> sermões, agenda, atendimentos, notas, tags — criados por você.</li>
+        <li><b>Meet AI (opcional):</b> com seu consentimento por sessão, transcrição e relatório de aconselhamento. <b>O áudio não é armazenado</b>; fica em memória durante o processamento.</li>
+        <li><b>WhatsApp (opcional):</b> telefone dos membros para lembretes, status de entrega e opt-out.</li>
+        <li><b>Assinatura:</b> plano, ciclo, status de cobrança. <b>Cartão e CPF ficam no gateway</b> (Asaas/Mercado Pago); não armazenamos dados de pagamento.</li>
+        <li><b>Telemetria de custo:</b> contagem de chamadas de IA e custo estimado (sem conteúdo das mensagens).</li>
+      </ul>
+
+      <h2 class="doc-h"><span class="n">2</span> Dado sensível religioso</h2>
+      <p>O dado religioso é sensível (art. 5º, II, LGPD). Tratamos apenas com <b>consentimento</b> do titular ou quando necessário para a execução do serviço pedido por você (ex.: registrar um atendimento). Você pode remover cada registro individualmente; a exclusão da conta apaga tudo em cascata.</p>
+
+      <h2 class="doc-h"><span class="n">3</span> Para que usamos</h2>
+      <ul>
+        <li>Prestar o serviço: sincronizar seu caderno, gerar apoiadores de estudo e relatórios, enviar lembretes que você pedir.</li>
+        <li>Cobrar planos e prevenir fraude (idempotência de webhooks, registros de eventos).</li>
+        <li>Melhorar o produto com <b>métricas agregadas e anonimizadas</b> (contagens, custos, falhas) — nunca conteúdo de sermões ou sessões.</li>
+      </ul>
+
+      <h2 class="doc-h"><span class="n">4</span> Com quem compartilhamos (encarregados/operadores)</h2>
+      <table class="doc-table">
+        <thead><tr><th style="width:26%">Provedor</th><th>Função e dados compartilhados</th></tr></thead>
+        <tbody>
+          <tr><td><b>Supabase</b> (AWS)</td><td>Banco, autenticação e armazenamento. Hospedagem dos dados de conta e conteúdo, com criptografia em trânsito e repouso.</td></tr>
+          <tr><td><b>OpenAI</b></td><td>Geração de esboços, transcrição (Whisper) e análise (gpt-4o-mini). Enviamos apenas o texto necessário à operação pedida. A API não usa esses dados para treinar modelos.</td></tr>
+          <tr><td><b>Asaas / Mercado Pago</b></td><td>Cobrança das assinaturas. Nome, e-mail e (no Asaas) CPF/CNPJ vão para o gateway; dados de cartão ficam exclusivamente neles.</td></tr>
+          <tr><td><b>WPPConnect (self-hosted)</b></td><td>Envio de lembretes por WhatsApp. Telefone e mensagem transitam pelo servidor próprio da igreja/ministério que contratou o plano.</td></tr>
+        </tbody>
+      </table>
+      <div class="callout blue" style="margin-top:14px">
+        <strong>DPA:</strong> os provedores acima operam como operadores nos termos da LGPD; os contratos e termos de processamento estão disponíveis em seus sites oficiais (supabase.com/legal, openai.com/policies, asaas.com, mercadopago.com.br). Dúvidas sobre encadeamento de responsabilidade: contato@pastorhub.app.
+      </div>
+
+      <h2 class="doc-h"><span class="n">5</span> Retenção e exclusão</h2>
+      <ul>
+        <li>Conteúdo pastoral: mantido enquanto sua conta existir; exclusão imediata ao apagar o registro ou a conta.</li>
+        <li>Sessões do Meet AI: retenção padrão de <b>90 dias</b> (configurável de 1 a 3.650 por sessão), com limpeza automática.</li>
+        <li>Fila de WhatsApp: registros de envio mantidos por até 12 meses para auditoria de entrega; opt-out é permanente.</li>
+        <li>Assinaturas/eventos de cobrança: mantidos por 5 anos (obrigação fiscal).</li>
+      </ul>
+
+      <h2 class="doc-h"><span class="n">6</span> Segurança</h2>
+      <ul>
+        <li>Segredos (chaves de IA, gateways, WhatsApp) ficam apenas no servidor (Supabase Secrets) — nunca no navegador ou app.</li>
+        <li>Acesso aos dados é isolado por usuário (Row Level Security) e por igreja quando aplicável.</li>
+        <li>Webhooks exigem token/HMAC; backups automáticos do banco gerenciado pelo Supabase.</li>
+      </ul>
+
+      <h2 class="doc-h"><span class="n">7</span> Seus direitos (art. 18)</h2>
+      <p>Confirmação de tratamento, acesso, correção, anonimização, portabilidade (exportação TXT/PDF no app), eliminação, informação sobre compartilhamento e revogação do consentimento. Pedidos: <b>contato@pastorhub.app</b> — respondemos em até 15 dias.</p>
+
+      <h2 class="doc-h"><span class="n">8</span> Cookies e armazenamento local</h2>
+      <p>O app usa armazenamento local (localStorage) para preferências, cache offline e fila de sincronização. Não usamos cookies de publicidade nem rastreadores de terceiros.</p>
+
+      <h2 class="doc-h"><span class="n">9</span> Mudanças nesta política</h2>
+      <p>Alterações relevantes serão comunicadas no app e/ou por e-mail com 30 dias de antecedência. Versões anteriores ficam disponíveis sob demanda.</p>
+    </section>
+
+    <footer class="legal">
+      <p><b>PastorHub · Política de Privacidade v1.0</b> — Encarregado de dados: contato@pastorhub.app.</p>
+    </footer>
+  </article>
+</body>
+</html>

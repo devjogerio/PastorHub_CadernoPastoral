@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { SupabaseService } from "../lib/supabaseService";
 import { Button } from "./ui/button";
+import { Checkbox } from "./ui/checkbox";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/card";
@@ -13,6 +14,10 @@ import {
   mensagemErroAuth,
   validarSenha,
 } from "../lib/supabase/auth";
+
+/** Documentos públicos de LGPD (publicados no GitHub Pages). */
+export const URL_TERMOS = "https://devjogerio.github.io/PastorHub_CadernoPastoral/pastorhub-static/docs/termos-de-uso.html";
+export const URL_PRIVACIDADE = "https://devjogerio.github.io/PastorHub_CadernoPastoral/pastorhub-static/docs/politica-privacidade.html";
 
 interface AuthProps {
   onAuthSuccess?: () => void;
@@ -42,6 +47,7 @@ export function Auth({ onAuthSuccess }: AuthProps) {
   const [signupPassword, setSignupPassword] = useState("");
   const [signupName, setSignupName] = useState("");
   const [signupChurch, setSignupChurch] = useState("");
+  const [aceitouTermos, setAceitouTermos] = useState(false);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -70,6 +76,10 @@ export function Auth({ onAuthSuccess }: AuthProps) {
       setError(problema);
       return;
     }
+    if (!aceitouTermos) {
+      setError("Aceite os Termos de Uso e a Política de Privacidade para criar a conta.");
+      return;
+    }
 
     setLoading(true);
 
@@ -77,6 +87,8 @@ export function Auth({ onAuthSuccess }: AuthProps) {
       await SupabaseService.signUp(signupEmail, signupPassword, {
         full_name: signupName,
         church: signupChurch,
+        aceitou_termos: true,
+        aceitou_termos_em: new Date().toISOString(),
       });
 
       toast.success("Cadastro realizado! Verifique seu email para confirmar.");
@@ -294,6 +306,37 @@ export function Auth({ onAuthSuccess }: AuthProps) {
                         </p>
                       </div>
                     )}
+                  </div>
+
+                  <div className="flex items-start gap-2 rounded-lg border border-line bg-soft p-3">
+                    <Checkbox
+                      id="aceitou-termos"
+                      checked={aceitouTermos}
+                      onCheckedChange={(valor) => setAceitouTermos(valor === true)}
+                      className="mt-0.5"
+                      aria-label="Aceitar os termos de uso e a política de privacidade"
+                    />
+                    <label htmlFor="aceitou-termos" className="text-xs leading-relaxed text-muted-foreground">
+                      Li e aceito os{" "}
+                      <a
+                        href={URL_TERMOS}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-semibold text-[#3261AB] underline"
+                      >
+                        Termos de Uso
+                      </a>{" "}
+                      e a{" "}
+                      <a
+                        href={URL_PRIVACIDADE}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-semibold text-[#3261AB] underline"
+                      >
+                        Política de Privacidade
+                      </a>{" "}
+                      (LGPD), inclusive o tratamento do dado religioso registrado por mim.
+                    </label>
                   </div>
 
                   <Button

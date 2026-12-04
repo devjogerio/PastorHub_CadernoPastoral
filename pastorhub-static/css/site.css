@@ -713,3 +713,35 @@ body.ph-demo-on .site-header { top: var(--ph-demo-h, 39px); }
   .cta-inline p { font-size: .85rem; }
   .problem-quote { padding: 16px; font-size: .9rem; }
 }
+
+/* ---------- Beta fechado (lista de espera) ---------- */
+.beta-form {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 24px;
+  box-shadow: 0 12px 32px rgba(0, 38, 69, .08);
+}
+.beta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.beta-field { display: flex; flex-direction: column; gap: 6px; }
+.beta-field label { font-size: .82rem; font-weight: 700; color: var(--navy); }
+.beta-field input {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 11px 12px;
+  font: inherit;
+  color: var(--ink);
+  background: var(--bg-soft);
+}
+.beta-field input:focus { outline: 2px solid var(--lime); outline-offset: 1px; background: #fff; }
+.beta-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.beta-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+.beta-status { margin-top: 12px; font-size: .9rem; font-weight: 600; min-height: 1.2em; }
+.beta-status.ok { color: #2f7a33; }
+.beta-status.erro { color: var(--red); }
+.beta-legal { margin-top: 6px; font-size: .78rem; color: var(--muted); }
+.beta-legal a { color: var(--blue); font-weight: 600; }
+@media (max-width: 700px) {
+  .beta-grid { grid-template-columns: 1fr; }
+  .beta-actions .btn { width: 100%; }
+}

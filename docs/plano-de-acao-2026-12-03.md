@@ -162,17 +162,28 @@ Legenda de esforço: P = meio período · M = 1–2 dias · G = 3–5 dias · XG
 
 ## Etapa F6 — Go-to-market e governança
 
-### F6.1 Beta fechado (contínuo, a partir de ~S12)
-- Convites (lista do site), canal WhatsApp do beta, formulário de feedback, métricas de uso mínimas (Sentry/analytics leve).
+### F6.1 Beta fechado (contínuo, a partir de ~S12) — infra pronta (2026-12-04)
+- [x] Lista de espera no site: seção `#beta` com formulário (honeypot + validação) → Edge pública `beta` → `beta_inscricoes` (migração 0007; leitura para admins via RLS).
+- [x] Canal de feedback: links diretos (WhatsApp/e-mail) na própria seção.
+- [x] Métricas de uso mínimas: usuários/novos 30d, MRR, churn, custo de IA no painel (Edge `admin-relatorios` → aba Relatórios).
+- [ ] Manual: curadoria/convites da primeira turma (20–50 pastores) e resposta aos inscritos.
 
-### F6.2 LGPD (M)
-- Termos de uso, política de privacidade, consentimento no onboarding, DPA com provedores, anonimização de relatórios.
+### F6.2 LGPD (M) — concluído (2026-12-04)
+- [x] **Termos de Uso** (`docs/termos-de-uso.html`) e **Política de Privacidade** (`docs/politica-privacidade.html`) publicados, linkados no rodapé do site e no cadastro.
+- [x] Consentimento obrigatório no onboarding (checkbox no `Auth`, registrado em `aceitou_termos`/`aceitou_termos_em` no user_metadata).
+- [x] DPA/operadores documentados por provedor (Supabase, OpenAI, Asaas/MP, WPPConnect self-hosted) na Política de Privacidade.
+- [x] Anonimização/agregação: métricas apenas com contagens/custos, nunca conteúdo.
 
-### F6.3 Observabilidade (M)
-- Sentry (React + Edge), logs estruturados, alerta de custo de IA e falha de webhook.
+### F6.3 Observabilidade (M) — parcial (2026-12-04)
+- [x] Logs estruturados nas Edges (`_shared/logs.ts`, JSON uma-linha) e alerta de custo de IA com limite (`ALERTA_CUSTO_IA_BRL`, padrão R$ 200) + série diária no admin.
+- [x] Alertas no painel: custo ≥ 70%/100%, inadimplência, falhas de WhatsApp > 10/30d.
+- [ ] Sentry (React + Edge): instruções prontas em `docs/observabilidade.md`; ligar quando houver DSN.
+- [ ] Alerta externo (cron → Slack/WhatsApp) para webhook falho.
 
-### F6.4 Comercial (M)
-- Página de planos com checkout real (pós-F4), SEO no site institucional, materiais da proposta atualizados.
+### F6.4 Comercial (M) — concluído (2026-12-04)
+- [x] Página de planos com checkout real (F4: Asaas/Mercado Pago).
+- [x] SEO no site institucional: meta OG/Twitter/canonical, `robots.txt` e `sitemap.xml`.
+- [ ] Manual: atualizar materiais da proposta (deck/proposta) com as fases entregues.
 
 ---
 
