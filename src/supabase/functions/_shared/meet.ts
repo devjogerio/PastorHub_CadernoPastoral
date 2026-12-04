@@ -17,6 +17,7 @@ export interface RelatorioMeet {
   orientacoes: string[];
   encaminhamentos: string[];
   risco: Risco;
+  turnos?: TurnoMeet[];
   diarizacao_aproximada: boolean;
 }
 

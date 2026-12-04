@@ -107,6 +107,13 @@ hora (pg_cron + pg_net, mesmos segredos do Vault usados no WhatsApp).
 6. `cancelar` deve cancelar local (e o preapproval no MP).
 7. Reenvie um webhook já processado → `duplicado: true` sem duplicar efeito.
 
+## Demo estático (sem backend)
+
+A página **`planos.html`** (estático) mostra os 3 planos com o ciclo
+mensal/anual e gera **Pix copia e cola real** (BR Code/EMV, `js/pagamentos.js`)
+com chave de demonstração — nenhum valor é cobrado. O checkout com Asaas/
+Mercado Pago é executado no app (PWA/APK) pela Edge `pagamentos`.
+
 ## Estados
 
 - Cobrança: `pendente → paga | confirmada | atrasada | cancelada | reembolsada`

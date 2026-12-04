@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self' https://cdnjs.cloudflare.com; connect-src 'self' https:; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#002645">
+  <meta name="description" content="Planos PastorHub (demo) — Offline grátis, Premium e Igreja. Pix copia e cola gerado localmente (BR Code/EMV) e checkout real via Asaas/Mercado Pago no app.">
+  <title>PastorHub · Planos (demo de checkout)</title>
+  <link rel="stylesheet" href="css/labs.css?v=1">
+</head>
+<body>
+
+  <header class="lab-topbar">
+    <span class="marca">PastorHub <small>· Planos demo</small></span>
+    <a href="site.html">← Voltar ao site</a>
+  </header>
+
+  <main class="lab-shell">
+    <section class="lab-hero">
+      <span class="lab-badge lime">Checkout demo · sem gateway real</span>
+      <h1>Planos do PastorHub</h1>
+      <p class="lab-sub">
+        Comece grátis e evolua quando precisar de IA, backup e equipe. Nesta
+        demonstração o <b>Pix copia e cola é real</b> (BR Code/EMV local) e o
+        checkout com <b>Asaas/Mercado Pago</b> acontece no app (PWA/APK) quando
+        o servidor é configurado — veja <b>docs/pagamentos.md</b>.
+      </p>
+    </section>
+
+    <section class="lab-card">
+      <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between">
+        <div class="toggle-ciclo" role="group" aria-label="Ciclo de cobrança">
+          <button type="button" class="ativo" data-ciclo="mensal">Mensal</button>
+          <button type="button" data-ciclo="anual">Anual <small>economize</small></button>
+        </div>
+        <span class="lab-badge blue" id="resumo-ciclo">R$ por mês</span>
+      </div>
+
+      <div class="planos" style="margin-top:16px" id="planos"></div>
+
+      <p class="lab-sub" style="margin-top:14px">
+        Tabela autoritativa do servidor: Premium R$ 49,90/mês ou R$ 598,80/ano ·
+        Igreja R$ 149,90/mês ou R$ 1.499/ano. Fair-use de IA: Premium 2 sessões/dia
+        de Meet AI · Igreja 5.
+      </p>
+    </section>
+
+    <section class="lab-card">
+      <h2>Como funciona o pagamento real</h2>
+      <ul class="lab-lista" style="margin-top:8px">
+        <li><b>Pix (Asaas/Mercado Pago):</b> o servidor cria a cobrança e devolve QR + copia e cola; o webhook confirma e ativa o plano.</li>
+        <li><b>Cartão recorrente:</b> checkout do gateway (preapproval no MP / link do Asaas); ciclo e bloqueio por inadimplência são server-side.</li>
+        <li><b>Tolerância:</b> atraso acima de 7 dias bloqueia recursos pagos; regularização reativa automaticamente.</li>
+      </ul>
+      <p class="lab-sub" style="margin-top:10px">
+        Estados da assinatura: pendente → ativa · atrasada · bloqueada · cancelada.
+      </p>
+    </section>
+  </main>
+
+  <dialog class="lab-dialog" id="dialog-pix">
+    <div class="dialog-body">
+      <h3>Assinar <span id="pix-plano"></span></h3>
+      <p class="lab-sub" id="pix-detalhe"></p>
+      <label class="lab-sub" for="pix-codigo" style="display:block;margin-top:12px;font-weight:700;color:var(--navy)">Pix copia e cola (demo, chave local)</label>
+      <textarea id="pix-codigo" class="pix-caixa" rows="4" readonly></textarea>
+      <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap">
+        <button type="button" class="btn lime" id="copiar-pix">Copiar código</button>
+        <button type="button" class="btn outline" onclick="document.getElementById('dialog-pix').close()">Fechar</button>
+      </div>
+      <p class="lab-status" id="pix-status" role="status" aria-live="polite"></p>
+      <p class="lab-sub" style="margin-top:8px">
+        Nenhum valor é cobrado nesta demo: configure a chave Pix do ministério no
+        painel admin ou publique o servidor com Asaas/Mercado Pago para cobrança real.
+      </p>
+    </div>
+  </dialog>
+
+  <script src="js/utils.js?v=1"></script>
+  <script src="js/pagamentos.js"></script>
+  <script src="js/planos-demo.js?v=1"></script>
+</body>
+</html>

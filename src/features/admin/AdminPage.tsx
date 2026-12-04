@@ -581,17 +581,42 @@ function PlanosPage() {
   );
 }
 
+/** Métricas fictícias do modo demo (sem Supabase), claramente rotuladas. */
+const METRICAS_DEMO: MetricasAdmin = {
+  ok: true,
+  usuarios: { total: 1248, novos30d: 96 },
+  assinaturas: {
+    total: 342,
+    porStatus: { ativa: 318, atrasada: 9, bloqueada: 4, cancelada: 11 },
+    ativas: 318,
+    mrr: 22684.1,
+    churn: 3.3,
+  },
+  beta: { total: 128, convidados: 24 },
+  whatsapp: { enviados30d: 842, falhas30d: 6, confirmacoes: 137 },
+  ia: {
+    custo30d: 96.42,
+    chamadas30d: 731,
+    limite: 200,
+    alerta: { nivel: 'atencao', mensagem: 'Custo de IA em 96.42 BRL é 48% do limite mensal (200.00 BRL).' },
+  },
+  alertas: [],
+};
+
+const SERIE_DEMO: PontoConsumo[] = Array.from({ length: 7 }, (_, i) => {
+  const dia = new Date(Date.now() - (6 - i) * 86_400_000).toISOString().slice(0, 10);
+  return { dia, chamadas: 60 + ((i * 37) % 90), custo: Number((6 + ((i * 23) % 21) / 4).toFixed(2)) };
+});
+
 function RelatoriosPage() {
-  const [metricas, setMetricas] = useState<MetricasAdmin | null>(null);
-  const [serie, setSerie] = useState<PontoConsumo[]>([]);
+  const modoDemo = !isSupabaseConfigured();
+  const [metricas, setMetricas] = useState<MetricasAdmin | null>(modoDemo ? METRICAS_DEMO : null);
+  const [serie, setSerie] = useState<PontoConsumo[]>(modoDemo ? SERIE_DEMO : []);
   const [erro, setErro] = useState('');
-  const [carregando, setCarregando] = useState(true);
+  const [carregando, setCarregando] = useState(!modoDemo);
 
   useEffect(() => {
-    if (!isSupabaseConfigured()) {
-      setCarregando(false);
-      return;
-    }
+    if (modoDemo) return;
     Promise.all([metricasAdmin(), consumoIA(7)])
       .then(([m, c]) => {
         setMetricas(m);
@@ -599,14 +624,21 @@ function RelatoriosPage() {
       })
       .catch((e) => setErro((e as Error).message))
       .finally(() => setCarregando(false));
-  }, []);
+  }, [modoDemo]);
 
-  if (!isSupabaseConfigured()) {
+  if (modoDemo) {
     return (
-      <p className="rounded-xl border border-dashed border-line bg-soft p-4 text-sm text-muted-foreground">
-        Configure <code>VITE_SUPABASE_URL</code> e <code>VITE_SUPABASE_ANON_KEY</code> para ver as
-        métricas reais (usuários, MRR, beta, custo de IA).
-      </p>
+      <div className="space-y-4">
+        <p className="flex items-start gap-2 rounded-xl border border-[#3261AB]/30 bg-[#3261AB]/10 p-3 text-sm text-[#3261AB]">
+          <Flag className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>
+            <strong>Modo demo:</strong> números fictícios para avaliar o painel.
+            Configure <code>VITE_SUPABASE_URL</code> e <code>VITE_SUPABASE_ANON_KEY</code> e publique a
+            Edge <code>admin-relatorios</code> para ver métricas reais.
+          </span>
+        </p>
+        <PainelRelatorios metricas={METRICAS_DEMO} serie={SERIE_DEMO} />
+      </div>
     );
   }
   if (carregando) {
@@ -620,7 +652,10 @@ function RelatoriosPage() {
       </p>
     );
   }
+  return <PainelRelatorios metricas={metricas} serie={serie} />;
+}
 
+function PainelRelatorios({ metricas, serie }: { metricas: MetricasAdmin; serie: PontoConsumo[] }) {
   const picoCusto = Math.max(...serie.map((p) => p.custo), 0.01);
 
   return (

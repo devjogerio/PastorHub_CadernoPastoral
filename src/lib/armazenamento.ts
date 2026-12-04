@@ -60,4 +60,5 @@ export const CHAVES = {
   progressoLeitura: 'pastorhub_biblioteca_progresso',
   tema: 'pastorhub_tema',
   instalarPwa: 'pastorhub_pwa_instalar',
+  meetLocal: 'pastorhub_meet_local',
 } as const;

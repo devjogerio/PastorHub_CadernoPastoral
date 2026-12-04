@@ -97,6 +97,21 @@ $$);
 5. Exclua a sessão e confirme que ela sumiu do histórico.
 6. Repita sem consentimento: a Edge deve recusar com HTTP 400.
 
+## Modo demo (sem Supabase)
+
+Sem `VITE_SUPABASE_URL` o Meet AI do app React entra em **modo local**:
+
+- A aba Texto ganha o botão **“Ditado (navegador)”** — reconhecimento de voz
+  pt-BR da própria Web Speech API (Chrome/Edge), sem servidor.
+- **“Analisar localmente”** roda heurísticas no dispositivo
+  (`src/lib/meetLocal.ts`): sentimento, score, picos, orientações e
+  encaminhamentos com CVV em risco alto/crítico — o mesmo piso de segurança
+  da Edge.
+- Histórico salvo em `localStorage` (máx. 20 sessões, exclusão pelo pastor).
+- A gravação de áudio para transcrever com Whisper permanece desabilitada
+  (exige servidor); no estático, a página **`meet-ia.html`** expõe a mesma
+  demo em HTML puro (`js/meet-ia.js`).
+
 ## Limitações conhecidas
 
 - A diarização (quem falou) é **aproximada**, inferida pelo modelo a partir do

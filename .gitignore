@@ -125,6 +125,9 @@ android/app/*.keystore
 # versionCode/versionName gerados (tools/apk-version.mjs)
 android/version.properties
 
+# CLI do Supabase (token/estado local)
+supabase/.temp/
+
 # Sistema operacional e IDEs
 .DS_Store
 Thumbs.db

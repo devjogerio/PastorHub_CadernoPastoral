@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -33,6 +33,9 @@ import { Separator } from '../../components/ui/separator';
 import { Switch } from '../../components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../components/ui/tabs';
 import { Textarea } from '../../components/ui/textarea';
+import { CHAVES, lerJSON, salvarJSON } from '../../lib/armazenamento';
+import { sessaoLocal } from '../../lib/meetLocal';
+import { isSupabaseConfigured } from '../../lib/supabase';
 import {
   analisarMeetTexto,
   excluirMeetSessao,
@@ -44,6 +47,7 @@ import {
   type MeetSessao,
   type MeetStatus,
 } from '../../lib/supabase/meet';
+import { iniciarDitado, vozSuportada, type Ditado } from '../../lib/voz';
 import { baixarRelatorioTXT, imprimirRelatorioPDF } from './exportar';
 
 const MAX_GRAVACAO_SEG = 900; // 15 min — mesmo limite da Edge
@@ -258,7 +262,19 @@ function RelatorioCard({
   );
 }
 
+function lerHistoricoLocal(): MeetSessao[] {
+  return lerJSON<MeetSessao[]>(CHAVES.meetLocal, []);
+}
+
+function salvarHistoricoLocal(lista: MeetSessao[]): void {
+  salvarJSON(
+    CHAVES.meetLocal,
+    lista.filter((item) => Boolean(item?.id)).slice(0, 20),
+  );
+}
+
 export function MeetPage() {
+  const modoLocal = !isSupabaseConfigured();
   const [status, setStatus] = useState<MeetStatus | null>(null);
   const [carregandoStatus, setCarregandoStatus] = useState(true);
   const [sessoes, setSessoes] = useState<MeetSessao[]>([]);
@@ -276,6 +292,10 @@ export function MeetPage() {
   );
   const [processando, setProcessando] = useState(false);
   const [carregandoSessao, setCarregandoSessao] = useState(false);
+  const [ditando, setDitando] = useState(false);
+  const [rascunho, setRascunho] = useState('');
+  const ditadoRef = useRef<Ditado | null>(null);
+  const suporteVoz = useMemo(() => vozSuportada(), []);
 
   const gravadorRef = useRef<MediaRecorder | null>(null);
   const partesRef = useRef<Blob[]>([]);
@@ -299,16 +319,33 @@ export function MeetPage() {
   }, [limparTimer]);
 
   const recarregarHistorico = useCallback(async () => {
+    if (modoLocal) {
+      setSessoes(lerHistoricoLocal());
+      return;
+    }
     try {
       const resposta = await listarMeetSessoes();
       setSessoes(resposta.sessoes || []);
     } catch {
       /* histórico é opcional: falha silenciosa mantém a tela utilizável */
     }
-  }, []);
+  }, [modoLocal]);
 
   useEffect(() => {
     let ativo = true;
+    if (modoLocal) {
+      setStatus({
+        ok: true,
+        configurado: true,
+        plano: 'demo (local)',
+        limite: 5,
+        usadas: 0,
+        restantes: 5,
+        retencaoDias: 90,
+      });
+      setCarregandoStatus(false);
+      return;
+    }
     meetStatus()
       .then((resposta) => {
         if (ativo) setStatus(resposta);
@@ -339,10 +376,43 @@ export function MeetPage() {
     };
   }, [recarregarHistorico]);
 
-  // Encerra microfone/timer se a tela for desmontada durante a gravação.
+  const pararDitado = useCallback(() => {
+    ditadoRef.current?.parar();
+    ditadoRef.current = null;
+    setDitando(false);
+    setRascunho('');
+  }, []);
+
+  const alternarDitado = () => {
+    if (ditando) {
+      pararDitado();
+      return;
+    }
+    setErro('');
+    const ditado = iniciarDitado({
+      aoFinal: (textoFinal) =>
+        setTexto((atual) => `${atual ? `${atual} ` : ''}${textoFinal}`.trim()),
+      aoParcial: setRascunho,
+      aoErro: (mensagem) => setErro(mensagem),
+      aoEncerrar: () => {
+        setDitando(false);
+        setRascunho('');
+      },
+    });
+    if (!ditado) {
+      setErro('Seu navegador não suporta ditado por voz. Cole a transcrição manualmente.');
+      return;
+    }
+    ditadoRef.current = ditado;
+    setDitando(true);
+  };
+
+  // Encerra microfone/timer/ditado se a tela for desmontada durante a gravação.
   useEffect(() => {
     return () => {
       limparTimer();
+      ditadoRef.current?.parar();
+      ditadoRef.current = null;
       const gravador = gravadorRef.current;
       if (gravador && gravador.state !== 'inactive') gravador.stop();
       gravador?.stream.getTracks().forEach((track) => track.stop());
@@ -457,6 +527,32 @@ export function MeetPage() {
     setErro('');
     setProcessando(true);
     try {
+      if (modoLocal) {
+        const sessao = sessaoLocal(texto.trim(), {
+          membro: membroNome.trim() || undefined,
+          origem: 'texto',
+        }) as unknown as MeetSessao;
+        setSessaoAtual(sessao);
+        setSessoes((atuais) => {
+          const lista = [sessao, ...atuais.filter((item) => item.id !== sessao.id)].slice(0, 20);
+          salvarHistoricoLocal(lista);
+          return lista;
+        });
+        setTexto('');
+        setRascunho('');
+        setConsentimento(false);
+        setStatus((atual) =>
+          atual
+            ? {
+              ...atual,
+              usadas: (atual.usadas || 0) + 1,
+              restantes: Math.max(0, (atual.restantes || 0) - 1),
+            }
+            : atual,
+        );
+        toast.success('Análise local concluída.');
+        return;
+      }
       const resposta = await analisarMeetTexto({
         transcricao: texto.trim(),
         consentimento: true,
@@ -479,6 +575,11 @@ export function MeetPage() {
   };
 
   const abrirSessao = async (id: string) => {
+    if (modoLocal) {
+      const encontrada = lerHistoricoLocal().find((item) => item.id === id);
+      if (encontrada) setSessaoAtual(encontrada);
+      return;
+    }
     setCarregandoSessao(true);
     try {
       const resposta = await obterMeetSessao(id);
@@ -492,6 +593,14 @@ export function MeetPage() {
 
   const excluirSessao = async (id: string) => {
     if (!window.confirm('Excluir esta sessão definitivamente? A ação não pode ser desfeita.')) {
+      return;
+    }
+    if (modoLocal) {
+      const lista = lerHistoricoLocal().filter((item) => item.id !== id);
+      salvarHistoricoLocal(lista);
+      setSessoes(lista);
+      if (sessaoAtual?.id === id) setSessaoAtual(null);
+      toast.success('Sessão excluída.');
       return;
     }
     try {
@@ -525,12 +634,26 @@ export function MeetPage() {
             </Badge>
           )}
           {status?.configurado ? (
-            <Badge className="bg-emerald-100 text-emerald-800">IA conectada</Badge>
+            <Badge className="bg-emerald-100 text-emerald-800">
+              {modoLocal ? 'Modo demo local' : 'IA conectada'}
+            </Badge>
           ) : (
             <Badge className="bg-amber-100 text-amber-800">IA não configurada</Badge>
           )}
         </div>
       </header>
+
+      {modoLocal && (
+        <div className="flex items-start gap-2 rounded-xl border border-[#3261AB]/30 bg-[#3261AB]/10 p-3 text-sm text-[#3261AB]">
+          <Sparkles className="mt-0.5 h-4 w-4 shrink-0" />
+          <p>
+            <strong>Modo demo (sem servidor):</strong> a análise acontece no seu
+            dispositivo e o histórico fica salvo neste navegador. Para
+            transcrição de áudio com IA e relatórios persistentes, configure o
+            Supabase. Use o <strong>ditado do navegador</strong> na aba Texto.
+          </p>
+        </div>
+      )}
 
       {(iaIndisponivel || semAcesso) && (
         <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
@@ -645,7 +768,8 @@ export function MeetPage() {
                         <Button
                           type="button"
                           onClick={iniciarGravacao}
-                          disabled={processando || semAcesso}
+                          disabled={processando || semAcesso || modoLocal}
+                          title={modoLocal ? 'No modo demo, use o ditado na aba Texto.' : undefined}
                           className="bg-accent text-primary hover:bg-accent/90"
                         >
                           <Mic className="h-4 w-4" /> Iniciar gravação
@@ -660,7 +784,8 @@ export function MeetPage() {
                           <Button
                             type="button"
                             onClick={processarAudio}
-                            disabled={processando || semAcesso || iaIndisponivel}
+                            disabled={processando || semAcesso || modoLocal || iaIndisponivel}
+                            title={modoLocal ? 'Transcrição de áudio exige servidor (Whisper).' : undefined}
                           >
                             {processando ? (
                               <Loader2 className="h-4 w-4 animate-spin" />
@@ -697,6 +822,32 @@ export function MeetPage() {
                 </TabsContent>
 
                 <TabsContent value="texto" className="mt-4 space-y-3">
+                  {suporteVoz && (
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Button
+                        type="button"
+                        variant={ditando ? 'destructive' : 'outline'}
+                        size="sm"
+                        onClick={alternarDitado}
+                        aria-pressed={ditando}
+                      >
+                        {ditando ? (
+                          <Square className="h-4 w-4" />
+                        ) : (
+                          <Mic className="h-4 w-4" />
+                        )}
+                        {ditando ? 'Parar ditado' : 'Ditado (navegador)'}
+                      </Button>
+                      <span className="text-[11px] text-muted-foreground">
+                        Reconhecimento de voz do próprio navegador (pt-BR).
+                      </span>
+                      {rascunho && (
+                        <span className="w-full text-xs italic text-muted-foreground" aria-live="polite">
+                          …{rascunho}
+                        </span>
+                      )}
+                    </div>
+                  )}
                   <div className="space-y-1.5">
                     <Label htmlFor="meet-texto">Transcrição da sessão</Label>
                     <Textarea
@@ -714,14 +865,23 @@ export function MeetPage() {
                   <Button
                     type="button"
                     onClick={processarTexto}
-                    disabled={processando || semAcesso || iaIndisponivel || texto.trim().length < 40}
+                    disabled={
+                      processando ||
+                      semAcesso ||
+                      (!modoLocal && iaIndisponivel) ||
+                      texto.trim().length < 40
+                    }
                   >
                     {processando ? (
                       <Loader2 className="h-4 w-4 animate-spin" />
                     ) : (
                       <Sparkles className="h-4 w-4" />
                     )}
-                    {processando ? 'Analisando…' : 'Analisar transcrição'}
+                    {processando
+                      ? 'Analisando…'
+                      : modoLocal
+                        ? 'Analisar localmente'
+                        : 'Analisar transcrição'}
                   </Button>
                 </TabsContent>
               </Tabs>

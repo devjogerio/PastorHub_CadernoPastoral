@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' https:; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#002645">
+  <meta name="description" content="Meet AI (demo) — transcrição por ditado do navegador e relatório pastoral local, sem servidor. Aconselhamento com consentimento e exportação TXT/PDF.">
+  <title>PastorHub · Meet AI (demo local)</title>
+  <link rel="stylesheet" href="css/labs.css?v=1">
+</head>
+<body>
+
+  <header class="lab-topbar">
+    <span class="marca">PastorHub <small>· Meet AI demo</small></span>
+    <a href="site.html">← Voltar ao site</a>
+  </header>
+
+  <main class="lab-shell">
+    <section class="lab-hero">
+      <span class="lab-badge lime">Modo local · sem servidor</span>
+      <h1>Meet AI — relatório de aconselhamento</h1>
+      <p class="lab-sub">
+        A análise acontece <b>no seu dispositivo</b> (reconhecimento de voz do
+        navegador + heurísticas locais). Nada é enviado para servidores nesta
+        demonstração. No app completo, o áudio é transcrito com Whisper e
+        analisado com IA — veja <b>docs/meet-ai.md</b>.
+      </p>
+    </section>
+
+    <section class="lab-card" id="lab-consentimento">
+      <h2>1 · Consentimento (LGPD)</h2>
+      <p class="lab-sub">O dado religioso é sensível. Registre o opt-in do membro antes de tudo.</p>
+      <div class="lab-switch" style="margin-top:10px">
+        <input type="checkbox" id="consentimento" aria-label="Registrar consentimento do membro">
+        <div>
+          <b>O membro autorizou este registro?</b>
+          <div class="lab-sub">Você pode excluir a sessão depois; o histórico fica neste navegador.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="lab-card" id="lab-controles">
+      <h2>2 · Capturar a sessão</h2>
+      <div class="lab-grid duo" style="margin-top:12px">
+        <div class="lab-field">
+          <label for="membro">Membro (opcional)</label>
+          <input id="membro" type="text" maxlength="120" placeholder="Nome ou iniciais">
+        </div>
+        <div class="lab-field">
+          <label for="duracao">Duração estimada (min, opcional)</label>
+          <input id="duracao" type="number" min="0" max="90" placeholder="15">
+        </div>
+      </div>
+
+      <div class="lab-switch" style="margin-bottom:12px">
+        <input type="checkbox" id="ditado-ligado" aria-label="Ligar ditado do navegador">
+        <div style="flex:1">
+          <b>Ditado do navegador (pt-BR)</b>
+          <div class="lab-sub">Fale normalmente — o texto entra na transcrição em tempo real. Requer Chrome/Edge e permissão de microfone.</div>
+        </div>
+      </div>
+
+      <div class="lab-field">
+        <label for="transcricao">Transcrição / anotações da conversa</label>
+        <textarea id="transcricao" rows="7" maxlength="24000" placeholder="Ex.:&#10;Pastor: Como você tem estado?&#10;Membro: Estou ansiosa com o trabalho, mas com fé de que vai melhorar."></textarea>
+        <div class="lab-sub" id="contador" aria-live="polite">0/24000 · dica: use prefixos “Pastor:” e “Membro:” para a diarização</div>
+      </div>
+
+      <div class="lab-aviso erro" id="aviso" hidden role="alert"></div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:8px">
+        <button type="button" class="btn lime lg" id="analisar" disabled>Analisar localmente</button>
+        <button type="button" class="btn outline" id="exemplo">Preencher exemplo</button>
+        <button type="button" class="btn outline" id="limpar">Limpar</button>
+      </div>
+      <p class="lab-status" id="status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="lab-card" id="lab-relatorio" hidden>
+      <h2>3 · Relatório <span class="lab-badge blue" style="margin-left:6px">local</span></h2>
+      <div id="relatorio"></div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px">
+        <button type="button" class="btn navy sm" id="baixar-txt">Baixar TXT</button>
+        <button type="button" class="btn outline sm" onclick="window.print()">Salvar em PDF</button>
+        <button type="button" class="btn danger sm" id="excluir-atual">Excluir esta sessão</button>
+      </div>
+    </section>
+
+    <section class="lab-card" id="lab-historico">
+      <h2>Histórico deste navegador</h2>
+      <div id="historico"></div>
+    </section>
+  </main>
+
+  <script src="js/utils.js?v=1"></script>
+  <script src="js/meet-ia.js?v=1"></script>
+</body>
+</html>
